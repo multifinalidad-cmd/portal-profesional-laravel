@@ -51,8 +51,9 @@ Cobertura actual: rutas públicas, 404 personalizado, `noindex` del sitio placeh
 
 - **MySQL no está instalado** en el equipo local. Todo el desarrollo local usa SQLite; MySQL queda documentado como destino de producción.
 - **No hay datos profesionales reales** todavía. El sitio es un placeholder identificado y no indexable. No se inventan clientes, proyectos, certificaciones ni métricas.
-- **No se ha creado ninguna cuenta administradora** en la base local (no se usan credenciales por defecto).
-- **Assets del frontend no compilados** en el clon (`node_modules` no se copió). Para previsualizar: `npm install` y `npm run build`, o `npm run dev`.
+- **Cuenta administradora local creada** (`admin@portal.test`) solo para pruebas. La contraseña no se versiona y debe cambiarse; el MFA se configura en el primer acceso.
+- **Assets del frontend compilados** con `npm run build`. `public/build` está excluido del repositorio; para desarrollo usar `npm run dev`.
+- **Servidor local verificado** en `http://127.0.0.1:8000` (inicio y `/admin/login` responden 200).
 - **MFA obligatorio**: tras el primer login, Filament exige configurar la aplicación autenticadora antes de acceder al panel.
 - **CSP** aún no se aplica: debe diseñarse con las integraciones permitidas (Filament, analítica y AdSense futuro) para no romper el panel.
 - El correo usa `MAIL_MAILER=log`; no hay SMTP configurado.
