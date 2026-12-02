@@ -1,3 +1,4 @@
+import '@fontsource-variable/nunito';
 import './bootstrap';
 
 import Alpine from 'alpinejs';

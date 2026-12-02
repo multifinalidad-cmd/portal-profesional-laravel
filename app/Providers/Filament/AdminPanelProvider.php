@@ -27,6 +27,7 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
+            ->font('Nunito')
             ->brandName(config('site.brand'))
             ->favicon(asset('favicon.svg'))
             ->login()
