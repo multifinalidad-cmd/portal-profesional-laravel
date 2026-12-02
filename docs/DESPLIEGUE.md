@@ -27,7 +27,7 @@ Crear la primera cuenta administradora (sin credenciales por defecto):
 php artisan app:create-admin
 ```
 
-En el primer acceso a `/admin` se solicitará configurar la aplicación autenticadora (MFA).
+En producción/staging, el primer acceso a `/admin` exige configurar la aplicación autenticadora (MFA). En local la exigencia está desactivada temporalmente y MFA queda como opción.
 
 ### Desarrollo de estilos
 

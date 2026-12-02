@@ -38,7 +38,9 @@ class AdminPanelProvider extends PanelProvider
                         ->recoverable()
                         ->brandName(config('site.brand')),
                 ],
-                isRequired: true,
+                // MFA obligatorio fuera de desarrollo/pruebas. En local se
+                // mantiene disponible como opción, pero no bloquea el acceso.
+                isRequired: ! app()->environment('local', 'testing'),
             )
             ->colors([
                 'primary' => Color::Blue,

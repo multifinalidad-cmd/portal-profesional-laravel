@@ -12,7 +12,7 @@
 
 - Campo `users.role` con enum `App\Enums\UserRole` (`admin`, `editor`) en lugar de instalar un paquete de roles en E1. Los permisos se gestionan con gates/policies; se migrará a permisos granulares si la matriz lo exige.
 - `admin` y `editor` acceden al panel; solo `admin` puede gestionar usuarios y configuración sensible (`manageUsers`, `manageSettings`).
-- **MFA obligatorio** con `Filament\Auth\MultiFactor\App\AppAuthentication` y códigos de recuperación. Los secretos se cifran con el cast `encrypted` de Filament.
+- **MFA** con `Filament\Auth\MultiFactor\App\AppAuthentication` y códigos de recuperación. Los secretos se cifran con el cast `encrypted` de Filament. Es **obligatorio fuera de `local`/`testing`**; en local se desactivó temporalmente la exigencia por petición del usuario, manteniéndolo disponible como opción. Debe reactivarse antes de cualquier despliegue.
 - **Sin registro público** ni cuentas demo. La primera cuenta se crea con `php artisan app:create-admin`.
 - Contraseñas mínimas de 12 caracteres al crear administradores.
 - Sesiones con `HttpOnly`, `SameSite=Lax`, cifrado de sesión en producción y `Secure` obligatorio bajo HTTPS.
