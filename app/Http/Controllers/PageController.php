@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Profile;
 use App\Models\Project;
+use App\Models\Service;
 use Illuminate\Contracts\View\View;
 
 class PageController extends Controller
@@ -19,7 +20,19 @@ class PageController extends Controller
             ->limit(3)
             ->get();
 
-        return view('home', ['featuredProjects' => $featuredProjects]);
+        $featuredServices = Service::query()
+            ->published()
+            ->where('is_featured', true)
+            ->with(['category', 'image'])
+            ->orderBy('sort_order')
+            ->orderByDesc('published_at')
+            ->limit(3)
+            ->get();
+
+        return view('home', [
+            'featuredProjects' => $featuredProjects,
+            'featuredServices' => $featuredServices,
+        ]);
     }
 
     public function profile(): View
@@ -38,15 +51,6 @@ class PageController extends Controller
         }
 
         return view('profile', ['profile' => $profile]);
-    }
-
-    public function services(): View
-    {
-        return $this->placeholder(
-            title: 'Servicios',
-            description: 'Catálogo de servicios con detalle, alcance, tecnologías, beneficios y llamada a la acción.',
-            stage: 'E3',
-        );
     }
 
     public function blog(): View

@@ -1,5 +1,5 @@
 @if ($paginator->hasPages())
-    <nav role="navigation" aria-label="Paginación de proyectos" class="flex flex-wrap items-center justify-between gap-4">
+    <nav role="navigation" aria-label="Paginación" class="flex flex-wrap items-center justify-between gap-4">
         <p class="text-sm text-slate-600">
             Mostrando
             @if ($paginator->firstItem())
@@ -11,7 +11,7 @@
             @endif
             de
             <span class="font-semibold text-slate-900">{{ $paginator->total() }}</span>
-            {{ $paginator->total() === 1 ? 'proyecto' : 'proyectos' }}
+            {{ $paginator->total() === 1 ? 'resultado' : 'resultados' }}
         </p>
 
         <ul class="flex flex-wrap items-center gap-1.5">

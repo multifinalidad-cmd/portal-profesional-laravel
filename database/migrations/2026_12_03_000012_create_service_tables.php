@@ -1,0 +1,54 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('service_categories', function (Blueprint $table) {
+            $table->id();
+            $table->string('name', 120);
+            $table->string('slug', 140)->unique();
+            $table->string('description', 300)->nullable();
+            $table->unsignedInteger('sort_order')->default(0);
+            $table->boolean('is_visible')->default(true);
+            $table->timestamps();
+        });
+
+        Schema::create('services', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('service_category_id')->nullable()->constrained()->nullOnDelete();
+            $table->string('title', 180);
+            $table->string('slug', 200)->unique();
+            $table->string('summary', 300);
+            $table->text('description')->nullable();
+            $table->json('benefits')->nullable();
+            $table->text('scope')->nullable();
+            $table->json('technologies')->nullable();
+            $table->string('cta_label', 80)->nullable();
+            $table->string('cta_url', 2048)->nullable();
+            $table->foreignId('image_media_id')->nullable()->constrained('media')->nullOnDelete();
+            $table->boolean('is_featured')->default(false);
+            $table->unsignedInteger('sort_order')->default(0);
+            $table->string('status', 20)->default('draft');
+            $table->timestamp('published_at')->nullable();
+            $table->string('seo_title', 200)->nullable();
+            $table->string('seo_description', 300)->nullable();
+            $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignId('updated_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamps();
+
+            $table->index(['status', 'published_at']);
+            $table->index(['is_featured', 'sort_order']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('services');
+        Schema::dropIfExists('service_categories');
+    }
+};

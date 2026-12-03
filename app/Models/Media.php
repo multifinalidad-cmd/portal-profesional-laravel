@@ -182,7 +182,13 @@ class Media extends Model
             return true;
         }
 
-        return Project::query()
+        if (Project::query()
+            ->where('image_media_id', $this->getKey())
+            ->exists()) {
+            return true;
+        }
+
+        return Service::query()
             ->where('image_media_id', $this->getKey())
             ->exists();
     }

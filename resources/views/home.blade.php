@@ -73,7 +73,26 @@
         if ($featuredItems !== []) {
             $graph[] = [
                 '@type' => 'ItemList',
+                'name' => 'Proyectos destacados',
                 'itemListElement' => $featuredItems,
+            ];
+        }
+
+        $featuredServiceItems = collect($featuredServices ?? [])
+            ->values()
+            ->map(fn ($service, int $index): array => [
+                '@type' => 'ListItem',
+                'position' => $index + 1,
+                'name' => $service->title,
+                'url' => $service->url(),
+            ])
+            ->all();
+
+        if ($featuredServiceItems !== []) {
+            $graph[] = [
+                '@type' => 'ItemList',
+                'name' => 'Servicios destacados',
+                'itemListElement' => $featuredServiceItems,
             ];
         }
 
@@ -397,6 +416,89 @@
                                     </details>
                                 @endforeach
                             </div>
+                        </div>
+                    </section>
+                @endif
+                @break
+
+            @case('services')
+                @php
+                    $services = $featuredServices ?? collect();
+                @endphp
+
+                @if ($services->isNotEmpty())
+                    <section class="border-b border-slate-200 bg-white" aria-labelledby="servicios-inicio-title">
+                        <div class="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8">
+                            <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+                                <div class="max-w-2xl">
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-accent-700">Servicios</p>
+                                    <h2 id="servicios-inicio-title" class="mt-3 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
+                                        {{ $section->title ?: 'Servicios' }}
+                                    </h2>
+                                    @if ($section->subtitle)
+                                        <p class="mt-4 text-base leading-relaxed text-slate-600">{{ $section->subtitle }}</p>
+                                    @endif
+                                </div>
+                                <a href="{{ route('services.index') }}" class="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-accent-700 transition hover:text-accent-600">
+                                    Ver todos los servicios
+                                    <x-ui.icon name="arrow-right" :size="16" />
+                                </a>
+                            </div>
+
+                            <ul class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                                @foreach ($services as $service)
+                                    @php
+                                        $benefits = $service->benefitList();
+                                    @endphp
+                                    <li class="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:border-slate-300 hover:shadow-md">
+                                        @if ($service->image)
+                                            <img
+                                                src="{{ $service->image->url(640) }}"
+                                                alt=""
+                                                width="{{ $service->image->width }}"
+                                                height="{{ $service->image->height }}"
+                                                loading="lazy"
+                                                decoding="async"
+                                                class="aspect-[16/10] w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+                                            >
+                                        @else
+                                            <div class="flex items-center gap-3 border-b border-slate-100 bg-gradient-to-r from-accent-50 to-white px-5 py-4">
+                                                <span class="grid h-10 w-10 place-items-center rounded-xl bg-white text-accent-700 shadow-sm">
+                                                    <x-ui.icon name="briefcase" :size="18" />
+                                                </span>
+                                                <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                                                    {{ $service->category?->name ?? 'Servicio' }}
+                                                </span>
+                                            </div>
+                                        @endif
+                                        <div class="flex flex-1 flex-col p-5">
+                                            @if ($service->image && $service->category)
+                                                <p class="text-[11px] font-semibold uppercase tracking-wider text-accent-700">{{ $service->category->name }}</p>
+                                            @endif
+                                            <h3 class="mt-2 text-base font-semibold text-slate-900">
+                                                <a href="{{ $service->url() }}" class="transition hover:text-accent-700">{{ $service->title }}</a>
+                                            </h3>
+                                            <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600">{{ $service->summary }}</p>
+
+                                            @if ($benefits !== [])
+                                                <ul class="mt-4 space-y-1.5">
+                                                    @foreach (array_slice($benefits, 0, 2) as $benefit)
+                                                        <li class="flex items-start gap-2 text-xs text-slate-600">
+                                                            <x-ui.icon name="check" :size="13" class="mt-0.5 shrink-0 text-accent-600" />
+                                                            <span>{{ $benefit }}</span>
+                                                        </li>
+                                                    @endforeach
+                                                </ul>
+                                            @endif
+
+                                            <a href="{{ $service->url() }}" class="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-accent-700 transition hover:text-accent-600">
+                                                Ver servicio
+                                                <x-ui.icon name="arrow-right" :size="15" />
+                                            </a>
+                                        </div>
+                                    </li>
+                                @endforeach
+                            </ul>
                         </div>
                     </section>
                 @endif

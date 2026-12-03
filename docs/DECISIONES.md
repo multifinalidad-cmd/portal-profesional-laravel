@@ -47,7 +47,7 @@
 - `App\Http\Controllers\MediaController` sirve originales y variantes por UUID. Esto permite controlar autorización de archivos privados, cabeceras y borrado sin exponer el almacenamiento.
 - Validación con `fileinfo` sobre el MIME real, no por extensión. Se rechazan SVG y archivos ejecutables camuflados.
 - Variantes WebP 320/640/960 generadas con GD al subir. Si GD/WebP no está disponible, se conserva el original y la vista usa la ruta compatible.
-- Los archivos en uso por `site_settings`, `profiles` o `projects` **no se pueden eliminar**; el modelo lanza `ValidationException` y el CMS muestra el error.
+- Los archivos en uso por `site_settings`, `profiles`, `projects` o `services` **no se pueden eliminar**; el modelo lanza `ValidationException` y el CMS muestra el error.
 - Los PDFs se sirven como `attachment` y con `X-Robots-Tag: noindex, nofollow`. Las imágenes usan caché inmutable de un año.
 - El logotipo de G.A. WEB LAB se importó a la biblioteca (PNG con márgenes recortados) y se asignó a los fondos claro y oscuro.
 
@@ -80,6 +80,17 @@
 - Antispam sin servicios externos: honeypot `website` (los envíos con valor se descartan silenciosamente) y `throttle:10,1` por IP.
 - Los datos originales de la solicitud no se editan en el panel; solo se cambia el estado (`pending`, `contacted`, `closed`) y se añaden notas internas. Esto preserva la evidencia de lo que la persona envió.
 - Los textos editables del cotizador (título, introducción, nota y confirmación) viven en `site_settings` y se gestionan desde **Identidad y sitio**.
+
+### Servicios
+
+- `service_categories` y `services` repiten el patrón de proyectos: tablas propias, scope `published()`, filtro por categoría y 404 para borradores.
+- El scope exige `status = published` y `published_at` nulo o pasado. Los servicios no publicados no aparecen en el catálogo, en el inicio ni en el detalle.
+- El catálogo se sembró con 6 servicios y 3 categorías coherentes con la propuesta que el sitio ya declara (sitios, tiendas, aplicaciones, rediseño, mantenimiento y optimización). No se añadieron precios, clientes, testimonios, métricas ni resultados.
+- `benefits` y `technologies` se guardan como listas JSON y se muestran solo si tienen valores. `scope` es texto opcional. Ninguno se rellena con datos no verificados.
+- El botón principal del servicio siempre lleva al cotizador. `cta_label` y `cta_url` permiten un enlace externo opcional, validado como URL.
+- La imagen es opcional. Si falta, la tarjeta y el detalle usan un encabezado compacto con icono y categoría en lugar de reservar un bloque de imagen vacío.
+- El JSON-LD del detalle usa `Service` con `provider` de la marca; no incluye precios ni valoraciones. El listado usa `CollectionPage` + `ItemList` + `BreadcrumbList`.
+- La sección `services` del inicio solo se renderiza si hay servicios destacados visibles; el título y el subtítulo se editan en **Secciones del inicio**.
 
 ### Proyectos (portafolio)
 
