@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\ManageSite;
+use App\Models\HomeBlock;
 use App\Models\HomeSection;
 use App\Models\Menu;
 use App\Models\MenuItem;
@@ -32,6 +33,8 @@ class AdminContentTest extends TestCase
             '/admin/social-links',
             '/admin/social-links/create',
             '/admin/home-sections',
+            '/admin/home-blocks',
+            '/admin/home-blocks/create',
         ] as $url) {
             $this->actingAs($editor)->get($url)->assertOk();
         }
@@ -58,11 +61,12 @@ class AdminContentTest extends TestCase
     {
         $this->assertSame(2, Menu::query()->count());
         $this->assertGreaterThan(0, MenuItem::query()->count());
-        $this->assertSame(6, HomeSection::query()->count());
-        $this->assertSame(['hero', 'profile', 'services', 'projects', 'blog', 'contact'], HomeSection::query()
+        $this->assertSame(9, HomeSection::query()->count());
+        $this->assertSame(['hero', 'profile', 'benefits', 'process', 'services', 'projects', 'faq', 'blog', 'contact'], HomeSection::query()
             ->orderBy('sort_order')
             ->pluck('key')
             ->all());
+        $this->assertSame(16, HomeBlock::query()->count());
     }
 
     public function test_administrator_can_save_identity_settings(): void

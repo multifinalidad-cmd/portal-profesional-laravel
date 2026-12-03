@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Certification;
 use App\Models\Education;
 use App\Models\Experience;
+use App\Models\HomeBlock;
 use App\Models\HomeSection;
 use App\Models\Profile;
 use App\Models\Skill;
@@ -67,6 +68,83 @@ class SiteContentTest extends TestCase
         HomeSection::query()->where('key', 'profile')->update(['title' => 'Sobre mí']);
 
         $this->get('/')->assertOk()->assertDontSee('Sobre mí');
+    }
+
+    public function test_home_renders_content_blocks_from_the_cms(): void
+    {
+        HomeBlock::query()->create([
+            'section' => 'benefits',
+            'title' => 'Beneficio de prueba',
+            'description' => 'Descripción del beneficio.',
+            'sort_order' => 1,
+            'is_visible' => true,
+        ]);
+
+        HomeBlock::query()->create([
+            'section' => 'process',
+            'title' => 'Etapa de prueba',
+            'description' => 'Descripción de la etapa.',
+            'sort_order' => 1,
+            'is_visible' => true,
+        ]);
+
+        HomeBlock::query()->create([
+            'section' => 'faq',
+            'title' => '¿Pregunta de prueba?',
+            'description' => '<script>alert(1)</script>',
+            'sort_order' => 1,
+            'is_visible' => true,
+        ]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Beneficio de prueba')
+            ->assertSee('Etapa de prueba')
+            ->assertSee('¿Pregunta de prueba?')
+            ->assertDontSee('<script>alert(1)</script>', false);
+    }
+
+    public function test_home_blocks_respect_their_visibility(): void
+    {
+        HomeBlock::query()->create([
+            'section' => 'benefits',
+            'title' => 'Bloque visible',
+            'sort_order' => 1,
+            'is_visible' => true,
+        ]);
+
+        HomeBlock::query()->create([
+            'section' => 'benefits',
+            'title' => 'Bloque oculto',
+            'sort_order' => 2,
+            'is_visible' => false,
+        ]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Bloque visible')
+            ->assertDontSee('Bloque oculto');
+    }
+
+    public function test_hidden_home_section_hides_its_blocks(): void
+    {
+        HomeBlock::query()->create([
+            'section' => 'benefits',
+            'title' => 'Bloque de la sección oculta',
+            'sort_order' => 1,
+            'is_visible' => true,
+        ]);
+
+        HomeSection::query()->where('key', 'benefits')->update(['is_visible' => false]);
+
+        $this->get('/')->assertOk()->assertDontSee('Bloque de la sección oculta');
+    }
+
+    public function test_section_without_blocks_is_not_rendered(): void
+    {
+        HomeBlock::query()->where('section', 'faq')->delete();
+
+        $this->get('/')->assertOk()->assertDontSee('Preguntas frecuentes');
     }
 
     public function test_cms_values_are_escaped_against_xss(): void

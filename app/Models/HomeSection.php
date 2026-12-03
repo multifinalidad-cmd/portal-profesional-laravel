@@ -12,8 +12,11 @@ class HomeSection extends Model
     public const KEYS = [
         'hero' => 'Portada',
         'profile' => 'Perfil resumido',
+        'benefits' => 'Ventajas',
+        'process' => 'Proceso de trabajo',
         'services' => 'Servicios destacados',
         'projects' => 'Proyectos',
+        'faq' => 'Preguntas frecuentes',
         'blog' => 'Artículos',
         'contact' => 'Llamada a la acción',
     ];

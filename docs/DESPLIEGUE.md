@@ -28,7 +28,7 @@ Crear la primera cuenta administradora (sin credenciales por defecto):
 php artisan app:create-admin
 ```
 
-Las migraciones de E2 crean los menús de encabezado y pie y las seis secciones del inicio. El logotipo debe subirse desde `Identidad → Apariencia` o desde `Multimedia`; no se versiona contenido binario de marca.
+Las migraciones de E2 crean los menús de encabezado y pie y las nueve secciones del inicio; la migración `000007` añade los bloques editables de ventajas, proceso y preguntas frecuentes. El logotipo debe subirse desde `Identidad → Apariencia` o desde `Multimedia`; no se versiona contenido binario de marca.
 
 En producción/staging, el primer acceso a `/admin` exige configurar la aplicación autenticadora (MFA). En local la exigencia está desactivada temporalmente y MFA queda como opción.
 

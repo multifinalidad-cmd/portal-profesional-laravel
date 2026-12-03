@@ -15,3 +15,8 @@
     --color-accent-600: var(--accent-600);
     --color-accent-700: var(--accent-700);
 }
+
+/* Acordeón nativo: oculta el triángulo del navegador en <summary>. */
+summary::-webkit-details-marker {
+    display: none;
+}

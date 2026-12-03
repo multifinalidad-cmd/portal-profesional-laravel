@@ -172,13 +172,29 @@ Perfil profesional único (singleton).
 | Campo | Tipo | Notas |
 |---|---|---|
 | `id` | bigint unsigned, PK | |
-| `key` | string(50), único | `hero`, `profile`, `services`, `projects`, `blog`, `contact` |
+| `key` | string(50), único | `hero`, `profile`, `benefits`, `process`, `services`, `projects`, `faq`, `blog`, `contact` |
 | `title`, `subtitle` | string nullable | Editables desde el CMS |
 | `is_visible` | boolean | |
 | `sort_order` | unsigned int | Orden de aparición |
 | `created_at`, `updated_at` | timestamp | UTC |
 
-La migración de E2 crea por defecto los menús de encabezado y pie con seis enlaces, y las seis secciones del inicio.
+La migración de E2 crea por defecto los menús de encabezado y pie con seis enlaces y las secciones base del inicio. La migración `000007` añade `benefits`, `process` y `faq`.
+
+### `home_blocks`
+
+Bloques repetibles de las secciones del inicio (ventajas, etapas del proceso y preguntas frecuentes).
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `id` | bigint unsigned, PK | |
+| `section` | string(30) | `benefits`, `process`, `faq` (enum `HomeBlockSection`) |
+| `title` | string(200) | Ventaja, nombre de etapa o pregunta |
+| `description` | text nullable | Detalle o respuesta |
+| `sort_order` | unsigned int | Orden dentro de la sección |
+| `is_visible` | boolean | |
+| `created_at`, `updated_at` | timestamp | UTC |
+
+Índice `(section, sort_order)`. La migración siembra contenido inicial editable; las secciones sin bloques visibles no se renderizan.
 
 ## Previsto para etapas posteriores (no implementado)
 

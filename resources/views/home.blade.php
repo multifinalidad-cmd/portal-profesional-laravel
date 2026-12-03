@@ -220,6 +220,116 @@
                 @endif
                 @break
 
+            @case('benefits')
+                @php
+                    $benefits = $site['blocks']['benefits'] ?? collect();
+                @endphp
+
+                @if ($benefits->isNotEmpty())
+                    <section class="border-b border-slate-200 bg-white" aria-labelledby="beneficios-title">
+                        <div class="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8">
+                            <div class="max-w-2xl">
+                                <p class="text-xs font-semibold uppercase tracking-wider text-accent-700">Ventajas</p>
+                                <h2 id="beneficios-title" class="mt-3 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
+                                    {{ $section->title ?: 'Por qué trabajar conmigo' }}
+                                </h2>
+                                @if ($section->subtitle)
+                                    <p class="mt-4 text-base leading-relaxed text-slate-600">{{ $section->subtitle }}</p>
+                                @endif
+                            </div>
+
+                            <ul class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                                @foreach ($benefits as $benefit)
+                                    <li class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                                        <span class="grid h-10 w-10 place-items-center rounded-xl bg-accent-50 text-accent-700">
+                                            <x-ui.icon name="check" :size="20" />
+                                        </span>
+                                        <h3 class="mt-4 text-base font-semibold text-slate-900">{{ $benefit->title }}</h3>
+                                        @if ($benefit->description)
+                                            <p class="mt-2 text-sm leading-relaxed text-slate-600">{{ $benefit->description }}</p>
+                                        @endif
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    </section>
+                @endif
+                @break
+
+            @case('process')
+                @php
+                    $steps = $site['blocks']['process'] ?? collect();
+                @endphp
+
+                @if ($steps->isNotEmpty())
+                    <section class="border-b border-slate-200 bg-slate-50" aria-labelledby="proceso-title">
+                        <div class="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8">
+                            <div class="max-w-2xl">
+                                <p class="text-xs font-semibold uppercase tracking-wider text-accent-700">Proceso</p>
+                                <h2 id="proceso-title" class="mt-3 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
+                                    {{ $section->title ?: 'Cómo trabajamos' }}
+                                </h2>
+                                @if ($section->subtitle)
+                                    <p class="mt-4 text-base leading-relaxed text-slate-600">{{ $section->subtitle }}</p>
+                                @endif
+                            </div>
+
+                            <ol class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                                @foreach ($steps as $index => $step)
+                                    <li class="rounded-2xl border border-slate-200 bg-white p-6">
+                                        <span class="font-mono text-xs font-semibold uppercase tracking-wider text-accent-700">
+                                            Etapa {{ str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT) }}
+                                        </span>
+                                        <h3 class="mt-3 text-base font-semibold text-slate-900">{{ $step->title }}</h3>
+                                        @if ($step->description)
+                                            <p class="mt-2 text-sm leading-relaxed text-slate-600">{{ $step->description }}</p>
+                                        @endif
+                                    </li>
+                                @endforeach
+                            </ol>
+                        </div>
+                    </section>
+                @endif
+                @break
+
+            @case('faq')
+                @php
+                    $faqs = $site['blocks']['faq'] ?? collect();
+                @endphp
+
+                @if ($faqs->isNotEmpty())
+                    <section class="border-b border-slate-200 bg-white" aria-labelledby="preguntas-title">
+                        <div class="mx-auto w-full max-w-4xl px-5 py-20 sm:px-8">
+                            <div class="max-w-2xl">
+                                <p class="text-xs font-semibold uppercase tracking-wider text-accent-700">Dudas</p>
+                                <h2 id="preguntas-title" class="mt-3 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
+                                    {{ $section->title ?: 'Preguntas frecuentes' }}
+                                </h2>
+                                @if ($section->subtitle)
+                                    <p class="mt-4 text-base leading-relaxed text-slate-600">{{ $section->subtitle }}</p>
+                                @endif
+                            </div>
+
+                            <div class="mt-10 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
+                                @foreach ($faqs as $faq)
+                                    <details class="group px-6 py-4">
+                                        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 rounded-lg text-base font-semibold text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600">
+                                            {{ $faq->title }}
+                                            <x-ui.icon name="chevron-down" :size="18" class="shrink-0 text-slate-400 transition group-open:rotate-180" />
+                                        </summary>
+                                        @if ($faq->description)
+                                            <p class="mt-3 pr-8 text-sm leading-relaxed text-slate-600">
+                                                {{ $faq->description }}
+                                            </p>
+                                        @endif
+                                    </details>
+                                @endforeach
+                            </div>
+                        </div>
+                    </section>
+                @endif
+                @break
+
             @case('contact')
                 <section class="bg-slate-900" aria-labelledby="cta-title">
                     <div class="mx-auto flex w-full max-w-7xl flex-col items-start justify-between gap-8 px-5 py-16 sm:px-8 lg:flex-row lg:items-center">

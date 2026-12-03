@@ -70,9 +70,18 @@ No se ha iniciado E3 (servicios, proyectos, páginas y contacto). Las rutas `/se
 
 ### Inicio administrable
 
-- Seis secciones (`hero`, `profile`, `services`, `projects`, `blog`, `contact`) con visibilidad y orden.
+- Nueve secciones (`hero`, `profile`, `benefits`, `process`, `services`, `projects`, `faq`, `blog`, `contact`) con visibilidad y orden.
 - Las secciones sin contenido se ocultan automáticamente (incluido el perfil no publicado).
 - Portada con logotipo real de G.A. WEB LAB, mensaje de sitio en construcción y metadatos desde el CMS.
+
+### Bloques de contenido del inicio
+
+- Tres secciones nuevas, editables y reordenables: `benefits` (“Por qué trabajar conmigo”), `process` (“Cómo trabajamos”) y `faq` (“Preguntas frecuentes”).
+- Cada elemento vive en `home_blocks` (sección, título, descripción, orden y visibilidad) con recurso propio **Bloques del inicio** en el CMS, filtro por sección y orden por arrastre.
+- Una sección sin bloques visibles no se renderiza; si se desactiva en **Secciones del inicio**, tampoco aparecen sus bloques.
+- El acordeón de preguntas usa `<details>` nativo, sin JavaScript adicional, y el texto se escapa como el resto del CMS.
+- Contenido inicial sembrado como borrador editable: 5 ventajas, 5 etapas y 6 preguntas. No incluye métricas, clientes ni testimonios.
+- Títulos y subtítulos de cada sección se cambian en **Secciones del inicio**; los elementos, en **Bloques del inicio**. Nada requiere tocar código.
 
 ### Multimedia
 
@@ -90,7 +99,7 @@ No se ha iniciado E3 (servicios, proyectos, páginas y contacto). Las rutas `/se
 - Lighthouse sobre el inicio público (navegador real, build de producción): **Accesibilidad 100, Buenas prácticas 100, SEO 100**.
 - Panel de administración: **Accesibilidad 100** tras ajustar el tono 600 del color primario para contraste AA.
 - `noindex, nofollow` global mientras `indexable` esté desactivado; `noindex, follow` en el perfil no publicado.
-- Pruebas automatizadas: **41 pruebas, 122 aserciones, todas pasando**.
+- Pruebas automatizadas: **46 pruebas, 142 aserciones, todas pasando**.
 
 ## Pruebas ejecutadas
 
@@ -98,7 +107,7 @@ No se ha iniciado E3 (servicios, proyectos, páginas y contacto). Las rutas `/se
 php artisan test
 ```
 
-Resultado real: `Tests: 41 passed (122 assertions)`.
+Resultado real: `Tests: 46 passed (142 assertions)`.
 
 Cobertura actual:
 
@@ -107,6 +116,7 @@ Cobertura actual:
 - Apertura de recursos del CMS por editores y restricción de configuración a administradores.
 - Guardado de identidad desde Livewire y persistencia en `site_settings`.
 - Inicio y perfil alimentados por el CMS, escape de XSS, visibilidad de secciones y cambio de `robots`.
+- Bloques del inicio: render por sección, visibilidad individual, ocultamiento de secciones sin bloques y escape de XSS en preguntas y respuestas.
 - Validación de MIME/tamaño, variantes WebP, cabeceras de imágenes y PDFs, acceso a multimedia privada y bloqueo de borrado en uso.
 - Publicación condicionada del perfil y ocultamiento de datos no públicos.
 

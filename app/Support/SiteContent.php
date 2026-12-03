@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Enums\AccentColor;
+use App\Models\HomeBlock;
 use App\Models\HomeSection;
 use App\Models\Media;
 use App\Models\Menu;
@@ -113,6 +114,12 @@ final class SiteContent
                 ->orderBy('id')
                 ->get()
                 ->keyBy('key'),
+            'blocks' => HomeBlock::query()
+                ->visible()
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->get()
+                ->groupBy(fn (HomeBlock $block): string => $block->section->value),
         ];
     }
 

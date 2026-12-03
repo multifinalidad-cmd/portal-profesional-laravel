@@ -63,6 +63,10 @@
 - Educación, experiencia, certificaciones y habilidades viven en tablas separadas con orden y visibilidad propios; no se serializan en un JSON difícil de consultar.
 - El perfil solo se considera público cuando `is_published` es verdadero y existen nombre, titular y biografía. En caso contrario se muestra un estado vacío y se sirve con `noindex, follow`.
 - Las secciones del inicio se activan, desactivan y reordenan desde el CMS. **Las secciones vacías se ocultan** (por ejemplo, perfil no publicado o módulos de E3/E4 aún inexistentes).
+- Las listas repetibles del inicio (ventajas, etapas del proceso y preguntas frecuentes) viven en `home_blocks`, una tabla con sección, orden y visibilidad. Así se reutiliza el patrón de las secciones y no se serializa contenido en JSON.
+- El acordeón de preguntas usa `<details>/<summary>` nativo, sin JavaScript ni librerías nuevas; el estado abierto lo controla el navegador y el texto se escapa como el resto del CMS.
+- El contenido inicial de esos bloques es un **borrador editable** con afirmaciones verificables del servicio; no incluye métricas, clientes, testimonios ni resultados inventados.
+- El orden de las secciones se define en `home_sections.sort_order`; los bloques se ordenan dentro de su sección con `home_blocks.sort_order`.
 - Las fechas se almacenan en UTC y se presentan en `America/Bogota` en las vistas.
 - La formación admite `started_on` nulo porque una hoja de vida suele indicar solo el año de grado; la vista muestra un único año cuando no hay fecha de inicio y el orden usa `COALESCE(ended_on, started_on)`.
 - Las certificaciones se ordenan por fecha de emisión y luego por orden manual; sin fecha quedan al final.
