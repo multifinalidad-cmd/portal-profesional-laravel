@@ -36,6 +36,10 @@ class AdminContentTest extends TestCase
             '/admin/home-blocks',
             '/admin/home-blocks/create',
             '/admin/quote-requests',
+            '/admin/projects',
+            '/admin/projects/create',
+            '/admin/project-categories',
+            '/admin/project-categories/create',
         ] as $url) {
             $this->actingAs($editor)->get($url)->assertOk();
         }

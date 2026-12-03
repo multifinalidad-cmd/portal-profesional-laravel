@@ -11,6 +11,7 @@
         $robots = trim($__env->yieldContent('robots')) ?: ($site['indexable'] ? 'index, follow' : 'noindex, nofollow');
         $faviconUrl = $site['favicon_url'] ?: asset('favicon.svg');
         $faviconType = $site['favicon_url'] ? ($site['favicon_mime'] ?: 'image/svg+xml') : 'image/svg+xml';
+        $canonicalUrl = trim($__env->yieldContent('canonical')) ?: url()->current();
     @endphp
 
     <title>{{ $pageTitle }}</title>
@@ -18,9 +19,9 @@
     <meta name="robots" content="{{ $robots }}">
     <meta name="author" content="{{ $site['display_name'] }}">
     <meta name="theme-color" content="#ffffff">
-    <link rel="canonical" href="{{ url()->current() }}">
-    <link rel="alternate" hreflang="es-co" href="{{ url()->current() }}">
-    <link rel="alternate" hreflang="x-default" href="{{ url()->current() }}">
+    <link rel="canonical" href="{{ $canonicalUrl }}">
+    <link rel="alternate" hreflang="es-co" href="{{ $canonicalUrl }}">
+    <link rel="alternate" hreflang="x-default" href="{{ $canonicalUrl }}">
     <link rel="icon" href="{{ $faviconUrl }}" type="{{ $faviconType }}">
 
     @if (config('adsense.enabled') && filled(config('adsense.client')))
@@ -34,7 +35,7 @@
     <meta property="og:site_name" content="{{ $site['brand'] }}">
     <meta property="og:title" content="{{ $pageTitle }}">
     <meta property="og:description" content="{{ $pageDescription }}">
-    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:url" content="{{ $canonicalUrl }}">
     <meta property="og:locale" content="es_CO">
     @if ($site['og_image_url'])
         <meta property="og:image" content="{{ $site['og_image_url'] }}">

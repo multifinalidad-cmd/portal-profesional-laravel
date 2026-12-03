@@ -28,7 +28,15 @@ Crear la primera cuenta administradora (sin credenciales por defecto):
 php artisan app:create-admin
 ```
 
-Las migraciones de E2 crean los menús de encabezado y pie y las nueve secciones del inicio; la migración `000007` añade los bloques editables de ventajas, proceso y preguntas frecuentes. El logotipo debe subirse desde `Identidad → Apariencia` o desde `Multimedia`; no se versiona contenido binario de marca.
+Las migraciones de E2 crean los menús de encabezado y pie y las nueve secciones del inicio; la migración `000007` añade los bloques editables de ventajas, proceso y preguntas frecuentes. La migración `000010` crea `project_categories` y `projects`, y `000011` ajusta el copy inicial de la sección de proyectos. El logotipo debe subirse desde `Identidad → Apariencia` o desde `Multimedia`; no se versiona contenido binario de marca.
+
+Para cargar el portafolio inicial con sus capturas (idempotente, no sobrescribe contenido editado):
+
+```powershell
+php artisan db:seed --class=ProjectSeeder
+```
+
+Las capturas se importan a `storage/app/private/media` desde `database/seeders/assets/projects/`; el seeder no enlaza archivos de `public/`.
 
 En producción/staging, el primer acceso a `/admin` exige configurar la aplicación autenticadora (MFA). En local la exigencia está desactivada temporalmente y MFA queda como opción.
 
@@ -102,7 +110,7 @@ php artisan view:cache
 - [ ] Restauración de respaldo probada.
 - [ ] Dependencias revisadas (`composer audit`, `npm audit`).
 - [ ] CSP definida y probada con Filament y las integraciones permitidas.
-- [ ] Contenido real verificado; solo entonces activar `indexable`.
+- [ ] Contenido real verificado (perfil, portafolio y textos); solo entonces activar `indexable`.
 - [ ] Sitemap, `robots.txt` y metadatos revisados (E4).
 - [ ] Aviso de privacidad y cookies revisados legalmente (E5).
 - [ ] `ADSENSE_ENABLED` desactivado o, si se va a activar, ID de editor aprobado, `ads.txt` público y CSP/consentimiento revisados.

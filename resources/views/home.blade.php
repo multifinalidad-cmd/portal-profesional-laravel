@@ -60,6 +60,23 @@
             ];
         }
 
+        $featuredItems = collect($featuredProjects ?? [])
+            ->values()
+            ->map(fn ($project, int $index): array => [
+                '@type' => 'ListItem',
+                'position' => $index + 1,
+                'name' => $project->title,
+                'url' => $project->url(),
+            ])
+            ->all();
+
+        if ($featuredItems !== []) {
+            $graph[] = [
+                '@type' => 'ItemList',
+                'itemListElement' => $featuredItems,
+            ];
+        }
+
         $structuredData = [
             '@context' => 'https://schema.org',
             '@graph' => $graph,
@@ -380,6 +397,67 @@
                                     </details>
                                 @endforeach
                             </div>
+                        </div>
+                    </section>
+                @endif
+                @break
+
+            @case('projects')
+                @php
+                    $projects = $featuredProjects ?? collect();
+                @endphp
+
+                @if ($projects->isNotEmpty())
+                    <section class="border-b border-slate-200 bg-slate-50" aria-labelledby="proyectos-inicio-title">
+                        <div class="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8">
+                            <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+                                <div class="max-w-2xl">
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-accent-700">Portafolio</p>
+                                    <h2 id="proyectos-inicio-title" class="mt-3 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
+                                        {{ $section->title ?: 'Proyectos' }}
+                                    </h2>
+                                    @if ($section->subtitle)
+                                        <p class="mt-4 text-base leading-relaxed text-slate-600">{{ $section->subtitle }}</p>
+                                    @endif
+                                </div>
+                                <a href="{{ route('projects.index') }}" class="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-accent-700 transition hover:text-accent-600">
+                                    Ver todos los proyectos
+                                    <x-ui.icon name="arrow-right" :size="16" />
+                                </a>
+                            </div>
+
+                            <ul class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                                @foreach ($projects as $project)
+                                    <li class="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:border-slate-300 hover:shadow-md">
+                                        <a href="{{ $project->url() }}" class="block bg-slate-100" aria-label="Ver el proyecto {{ $project->title }}">
+                                            @if ($project->image)
+                                                <img
+                                                    src="{{ $project->image->url(640) }}"
+                                                    alt=""
+                                                    width="{{ $project->image->width }}"
+                                                    height="{{ $project->image->height }}"
+                                                    loading="lazy"
+                                                    decoding="async"
+                                                    class="aspect-[16/10] w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+                                                >
+                                            @else
+                                                <div class="grid aspect-[16/10] place-items-center text-slate-400">
+                                                    <x-ui.icon name="globe" :size="30" />
+                                                </div>
+                                            @endif
+                                        </a>
+                                        <div class="p-5">
+                                            @if ($project->category)
+                                                <p class="text-[11px] font-semibold uppercase tracking-wider text-accent-700">{{ $project->category->name }}</p>
+                                            @endif
+                                            <h3 class="mt-2 text-base font-semibold text-slate-900">
+                                                <a href="{{ $project->url() }}" class="transition hover:text-accent-700">{{ $project->title }}</a>
+                                            </h3>
+                                            <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600">{{ $project->summary }}</p>
+                                        </div>
+                                    </li>
+                                @endforeach
+                            </ul>
                         </div>
                     </section>
                 @endif

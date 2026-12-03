@@ -175,9 +175,15 @@ class Media extends Model
             return true;
         }
 
-        return Profile::query()
+        if (Profile::query()
             ->where('photo_media_id', $this->getKey())
             ->orWhere('cv_media_id', $this->getKey())
+            ->exists()) {
+            return true;
+        }
+
+        return Project::query()
+            ->where('image_media_id', $this->getKey())
             ->exists();
     }
 

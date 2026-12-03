@@ -47,7 +47,7 @@
 - `App\Http\Controllers\MediaController` sirve originales y variantes por UUID. Esto permite controlar autorización de archivos privados, cabeceras y borrado sin exponer el almacenamiento.
 - Validación con `fileinfo` sobre el MIME real, no por extensión. Se rechazan SVG y archivos ejecutables camuflados.
 - Variantes WebP 320/640/960 generadas con GD al subir. Si GD/WebP no está disponible, se conserva el original y la vista usa la ruta compatible.
-- Los archivos en uso por `site_settings` o `profiles` **no se pueden eliminar**; el modelo lanza `ValidationException` y el CMS muestra el error.
+- Los archivos en uso por `site_settings`, `profiles` o `projects` **no se pueden eliminar**; el modelo lanza `ValidationException` y el CMS muestra el error.
 - Los PDFs se sirven como `attachment` y con `X-Robots-Tag: noindex, nofollow`. Las imágenes usan caché inmutable de un año.
 - El logotipo de G.A. WEB LAB se importó a la biblioteca (PNG con márgenes recortados) y se asignó a los fondos claro y oscuro.
 
@@ -80,6 +80,19 @@
 - Antispam sin servicios externos: honeypot `website` (los envíos con valor se descartan silenciosamente) y `throttle:10,1` por IP.
 - Los datos originales de la solicitud no se editan en el panel; solo se cambia el estado (`pending`, `contacted`, `closed`) y se añaden notas internas. Esto preserva la evidencia de lo que la persona envió.
 - Los textos editables del cotizador (título, introducción, nota y confirmación) viven en `site_settings` y se gestionan desde **Identidad y sitio**.
+
+### Proyectos (portafolio)
+
+- `project_categories` y `projects` son tablas propias, no un JSON dentro de otra entidad. Así se filtran, ordenan y publican por estado sin duplicar lógica.
+- El scope `published()` exige `status = published` y `published_at` nulo o pasado. Los borradores devuelven 404 en el detalle y no aparecen en listados ni en el inicio.
+- El filtro por categoría usa un parámetro de consulta (`?categoria=slug`) y responde 404 si la categoría no existe o no es visible. La paginación conserva el filtro con `withQueryString()`.
+- La captura se guarda como `image_media_id` (no como ruta) para reutilizar la biblioteca, servir variantes WebP y bloquear su borrado mientras esté en uso.
+- Las capturas se importan desde `database/seeders/assets/projects/` a `media` mediante un seeder idempotente; el sitio nunca enlaza archivos de `public/` directamente.
+- El contenido inicial no incluye `problem`, `solution`, `scope`, `results` ni `technologies`: no hay información verificada. Los campos quedan opcionales y la vista los omite si están vacíos.
+- La descripción y el resumen se toman del sitio público revisado; no se atribuyen tecnologías, clientes, métricas ni resultados. `client_name` solo se muestra con `client_permission = true`.
+- Los proyectos destacados (`is_featured`) se limitan a tres en el inicio; el resto se consulta en `/proyectos`.
+- El JSON-LD usa `CreativeWork` (no `SoftwareApplication`) para no afirmar que el proyecto es una aplicación ni describir tecnologías no verificadas.
+- La paginación usa una vista propia en `resources/views/vendor/pagination/tailwind.blade.php` con el diseño del sitio y atributos ARIA válidos (los `span` deshabilitados ya no llevan `aria-label` sin rol).
 
 ### AdSense y SEO
 

@@ -1,12 +1,12 @@
 # Estado del proyecto
 
-Última actualización: 2026-12-02
+Última actualización: 2026-12-03
 
 ## Etapa actual
 
-**E0, E1 y E2 implementadas.** El portal público ya consume identidad, navegación, inicio y perfil desde el CMS; la biblioteca multimedia es reutilizable y el sitio sigue en modo placeholder cuando no existe contenido real verificado.
+**E0, E1 y E2 implementadas; E3 iniciada con el módulo de proyectos.** El portal público ya consume identidad, navegación, inicio, perfil y portafolio desde el CMS; la biblioteca multimedia es reutilizable y el sitio sigue en modo placeholder cuando no existe contenido real verificado.
 
-No se ha iniciado E3 (servicios, proyectos, páginas y contacto). Las rutas `/servicios`, `/proyectos`, `/blog` y `/contacto` siguen mostrando páginas de "en preparación" y no publican datos ficticios.
+El portafolio `/proyectos` y el detalle `/proyectos/{slug}` están implementados con 10 proyectos reales revisados. Servicios, páginas dinámicas, blog y notificación por correo siguen pendientes; `/servicios`, `/blog` y `/contacto` mantienen su estado de "en preparación" o redirección y no publican datos ficticios.
 
 ## Entorno verificado (E0)
 
@@ -92,14 +92,26 @@ No se ha iniciado E3 (servicios, proyectos, páginas y contacto). Las rutas `/se
 - El envío no publica datos personales ni envía correos todavía: `MAIL_MAILER=log` y no hay notificación configurada. La persona ve una confirmación y el registro queda en el panel.
 - Textos de la página (título, introducción, nota lateral y confirmación) se editan en **Identidad y sitio → Inicio → Cotizador**.
 
+### Proyectos (portafolio)
+
+- Listado público en `/proyectos` con filtro por categoría (`?categoria=slug`), paginación de 9 elementos y estado vacío explícito.
+- Detalle en `/proyectos/{slug}` con captura, categoría, resumen, descripción tomada del sitio, ficha rápida, enlace externo y proyectos relacionados.
+- Los proyectos solo se publican cuando `status = published` y `published_at` no es futuro; los borradores devuelven 404.
+- El inicio muestra hasta tres proyectos destacados (`is_featured`) y enlaza al portafolio completo.
+- Categorías y proyectos editables en **Contenido → Categorías de proyectos** y **Contenido → Proyectos**: título, slug, categoría, resumen, descripción, captura desde multimedia, sitio web, estado, fecha, destacado, orden, cliente con permiso explícito y SEO.
+- `problem`, `solution`, `scope`, `results` y `technologies` son opcionales y quedan vacíos: no hay información verificada para completarlos.
+- Contenido inicial sembrado con 10 sitios revisados y activos: Hotel Malibú, Festy, CODECTI Córdoba, VisitsSucre, CODECTI Sucre, Jahir Pérez, Congresos Edutlán, ANEICCUS, Bachué y Festival Porro Jazz. Las descripciones se tomaron del propio sitio; no se afirman tecnologías, clientes, métricas ni resultados.
+- Las capturas se importaron a la biblioteca multimedia (`media`) como archivos privados con variantes WebP; no se enlazan desde `public/`.
+- `aportapaz.com` se excluyó del portafolio porque devuelve HTTP 500 y una página en blanco; no se publicó una captura ni contenido no verificable.
+
 ### SEO y datos estructurados
 
 - Título, descripción, canonical, Open Graph, Twitter Card y `hreflang` `es-CO`/`x-default` en el layout público.
 - Copy por defecto orientado a intención de búsqueda real: “Diseño y desarrollo web a medida”, Laravel/Tailwind/Filament, accesibilidad y administración de contenido. No incluye métricas, clientes ni resultados inventados.
-- JSON-LD generado solo con datos del CMS: `ProfessionalService` + `WebSite` + `FAQPage` en el inicio; `ContactPage` + `BreadcrumbList` en el cotizador; `Person` + `ProfilePage` en el perfil publicado.
+- JSON-LD generado solo con datos del CMS: `ProfessionalService` + `WebSite` + `FAQPage` + `ItemList` de proyectos destacados en el inicio; `ContactPage` + `BreadcrumbList` en el cotizador; `Person` + `ProfilePage` en el perfil publicado; `CollectionPage` + `ItemList` + `BreadcrumbList` en el listado de proyectos; `WebPage` + `CreativeWork` + `BreadcrumbList` en el detalle.
 - El FAQPage se emite únicamente cuando la sección FAQ está visible y tiene preguntas con respuesta.
 - `noindex, nofollow` global mientras `indexable` esté desactivado; el perfil no publicado usa `noindex, follow`. La optimización está lista, pero la indexación sigue apagada hasta revisar el contenido real.
-- Lighthouse del inicio y del cotizador: **Accesibilidad 100, Buenas prácticas 100, SEO 100**.
+- Lighthouse del inicio, `/cotizar`, `/proyectos` y el detalle de proyecto: **Accesibilidad 100, Buenas prácticas 100, SEO 100**.
 
 ### Google AdSense (preparado, desactivado)
 
@@ -116,16 +128,18 @@ No se ha iniciado E3 (servicios, proyectos, páginas y contacto). Las rutas `/se
 - Servicio de archivos mediante `MediaController` en `/media/{uuid}/{variant?}`: los archivos privados no se exponen directamente desde `public/`.
 - Imágenes con caché `public, max-age=31536000, immutable`, `nosniff` y disposición inline.
 - PDFs servidos como `attachment` con `X-Robots-Tag: noindex, nofollow`.
-- Eliminación bloqueada cuando el archivo está referenciado por configuración o perfil.
+- Eliminación bloqueada cuando el archivo está referenciado por configuración, perfil o proyecto.
 - Logotipo de marca importado y asignado a los fondos claro y oscuro.
+- Capturas de los 10 proyectos importadas como archivos privados con sus variantes WebP.
 
 ### Accesibilidad, SEO y pruebas
 
 - Lighthouse sobre el inicio público (navegador real, build de producción): **Accesibilidad 100, Buenas prácticas 100, SEO 100**.
 - Lighthouse sobre `/cotizar`: **Accesibilidad 100, Buenas prácticas 100, SEO 100**.
+- Lighthouse sobre `/proyectos`, el detalle de proyecto y el filtro por categoría: **Accesibilidad 100, Buenas prácticas 100, SEO 100**.
 - Panel de administración: **Accesibilidad 100** tras ajustar el tono 600 del color primario para contraste AA.
 - `noindex, nofollow` global mientras `indexable` esté desactivado; `noindex, follow` en el perfil no publicado.
-- Pruebas automatizadas: **57 pruebas, 199 aserciones, todas pasando**.
+- Pruebas automatizadas: **63 pruebas, 226 aserciones, todas pasando**.
 
 ## Pruebas ejecutadas
 
@@ -133,7 +147,7 @@ No se ha iniciado E3 (servicios, proyectos, páginas y contacto). Las rutas `/se
 php artisan test
 ```
 
-Resultado real: `Tests: 57 passed (199 assertions)`.
+Resultado real: `Tests: 63 passed (226 assertions)`.
 
 Cobertura actual:
 
@@ -144,6 +158,7 @@ Cobertura actual:
 - Inicio y perfil alimentados por el CMS, escape de XSS, visibilidad de secciones y cambio de `robots`.
 - Bloques del inicio: render por sección, visibilidad individual, ocultamiento de secciones sin bloques y escape de XSS en preguntas y respuestas.
 - Cotizador: formulario público, validación, consentimiento, honeypot, almacenamiento, redirección de `/contacto` y gestión de estado/notas en el panel.
+- Proyectos: listado público solo de publicados, detalle, 404 de borradores, filtro por categoría, destacados en el inicio, escape de XSS, datos estructurados y bloqueo de borrado de la captura en uso.
 - AdSense: apagado por defecto, carga condicional del script y publicación de `ads.txt` solo con configuración válida.
 - SEO: datos estructurados de inicio, cotizador y perfil publicado; canonical del cotizador.
 - Validación de MIME/tamaño, variantes WebP, cabeceras de imágenes y PDFs, acceso a multimedia privada y bloqueo de borrado en uso.
@@ -152,7 +167,8 @@ Cobertura actual:
 ## Bloqueos y limitaciones
 
 - **MySQL no está instalado** en el equipo local. Todo el desarrollo local usa SQLite; MySQL queda documentado como destino de producción.
-- **Contenido real solo del perfil**: la hoja de vida del titular está cargada como borrador no publicado. Servicios, proyectos, blog, clientes y métricas siguen sin contenido; no se inventan.
+- **Contenido real del perfil y del portafolio**: la hoja de vida sigue como borrador no publicado; el portafolio publica 10 sitios revisados. Servicios, blog, clientes y métricas siguen sin contenido; no se inventan.
+- **`aportapaz.com` no está activo**: devuelve HTTP 500 y una página en blanco. Se excluyó del portafolio hasta que el sitio responda y su contenido pueda revisarse.
 - **Datos de contacto de ejemplo** (`contacto@ejemplo.com`, `+57 300 000 0000`, WhatsApp `573000000000`): son marcadores visibles en el pie y en el cotizador hasta que se reemplacen por los datos reales desde `Identidad`.
 - **Cotizador sin notificación por correo**: las solicitudes se guardan en el panel, pero no se envía aviso hasta configurar SMTP y una notificación.
 - **AdSense desactivado**: falta aprobación de Google, contenido indexable, política de privacidad/consentimiento y ajuste de CSP. El código queda preparado, no activo.
@@ -162,13 +178,15 @@ Cobertura actual:
 - **MFA desactivado temporalmente en local** por petición del usuario. En producción/staging sigue siendo obligatorio; debe validarse el flujo y reactivarse antes de desplegar.
 - **CSP** aún no se aplica: debe diseñarse con las integraciones permitidas (Filament, analítica y AdSense futuro) para no romper el panel.
 - El correo usa `MAIL_MAILER=log`; no hay SMTP configurado.
-- Los módulos de servicios, proyectos y blog no existen aún; el inicio los oculta hasta que E3/E4 los implementen.
+- Los módulos de servicios y blog no existen aún; el inicio los oculta hasta que E3/E4 los implementen.
+- Las capturas del portafolio son imágenes estáticas tomadas el 2026-12-03; si un sitio cambia, la captura debe reemplazarse desde **Proyectos**.
 
 ## Próximos pasos (no iniciados)
 
-1. E3: servicios, proyectos, páginas dinámicas y notificación por correo de las cotizaciones.
+1. E3: servicios, páginas dinámicas y notificación por correo de las cotizaciones.
 2. E4: blog, SEO completo, `robots.txt`, sitemap y redirecciones.
 3. Crear política de privacidad y definir consentimiento de cookies antes de activar AdSense.
 4. Validar el flujo MFA en navegador y reactivar su obligatoriedad antes de producción.
 5. Definir la política CSP antes de producción.
 6. Revisar el contenido real con el usuario antes de activar la indexación.
+7. Confirmar si `aportapaz.com` se recupera para incorporarlo al portafolio.

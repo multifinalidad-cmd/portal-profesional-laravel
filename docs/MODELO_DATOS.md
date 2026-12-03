@@ -217,9 +217,52 @@ Solicitudes enviadas desde el formulario público `/cotizar`.
 
 Índice `(status, created_at)`. Los datos originales no se editan desde el panel; solo se gestionan estado y notas. No se almacenan IP ni user-agent para reducir datos personales.
 
+## Implementado en E3 (proyectos)
+
+### `project_categories`
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `id` | bigint unsigned, PK | |
+| `name` | string(120) | Nombre visible como filtro |
+| `slug` | string(140), único | Parámetro `?categoria=` |
+| `description` | string(300) nullable | |
+| `sort_order` | unsigned int | Orden de los filtros |
+| `is_visible` | boolean | Las no visibles no se listan ni se pueden filtrar |
+| `created_at`, `updated_at` | timestamp | UTC |
+
+### `projects`
+
+Portafolio de sitios publicados.
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `id` | bigint unsigned, PK | |
+| `project_category_id` | FK `project_categories`, nullable | `nullOnDelete` |
+| `title` | string(180) | |
+| `slug` | string(200), único | Ruta `/proyectos/{slug}` |
+| `summary` | string(300) | Tarjetas y meta description |
+| `description` | text nullable | Texto tomado del sitio |
+| `problem`, `solution`, `scope`, `results` | text nullable | Opcionales; vacíos si no hay dato verificado |
+| `technologies` | json nullable | Lista opcional; no se rellena sin verificación |
+| `website_url` | string(2048) nullable | Enlace externo HTTPS |
+| `image_media_id` | FK `media`, nullable | `nullOnDelete`; captura del sitio |
+| `client_name` | string(180) nullable | Solo se muestra con permiso |
+| `client_permission` | boolean | Por defecto `false` |
+| `is_featured` | boolean | Destacado en el inicio |
+| `sort_order` | unsigned int | Orden manual |
+| `status` | string(20) | Enum `ProjectStatus`: `draft`, `published` |
+| `published_at` | timestamp nullable | Si es futura, no se publica |
+| `seo_title` | string(200) nullable | |
+| `seo_description` | string(300) nullable | |
+| `created_by`, `updated_by` | FK `users`, nullable | `nullOnDelete` |
+| `created_at`, `updated_at` | timestamp | UTC |
+
+Índices `(status, published_at)` y `(is_featured, sort_order)`. El scope `published()` exige estado publicado y fecha nula o pasada. Los borradores no aparecen en listados, inicio ni detalle.
+
 ## Previsto para etapas posteriores (no implementado)
 
-Según `MATRIZ_MAESTRA.md`: `services`, `service_categories`, `projects`, `project_categories`, `technologies` y pivotes, `posts`, `categories`, `tags`, `media_relations`, `pages`, `page_blocks`, `contact_messages`, `contact_notes`, `redirects`, `ad_slots`, `audit_logs`.
+Según `MATRIZ_MAESTRA.md`: `services`, `service_categories`, `technologies` y pivotes, `posts`, `categories`, `tags`, `media_relations`, `pages`, `page_blocks`, `contact_messages`, `contact_notes`, `redirects`, `ad_slots`, `audit_logs`.
 
 Reglas acordadas:
 
