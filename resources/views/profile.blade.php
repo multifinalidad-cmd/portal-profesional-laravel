@@ -191,8 +191,15 @@
                                 @foreach ($profile->education as $education)
                                     <article class="rounded-2xl border border-slate-200 bg-white p-6">
                                         <p class="font-mono text-xs text-slate-500">
-                                            {{ $education->started_on?->translatedFormat('Y') }} —
-                                            {{ $education->ended_on?->translatedFormat('Y') ?? 'Actualidad' }}
+                                            @if ($education->started_on && $education->ended_on)
+                                                {{ $education->started_on->translatedFormat('Y') }} — {{ $education->ended_on->translatedFormat('Y') }}
+                                            @elseif ($education->started_on)
+                                                {{ $education->started_on->translatedFormat('Y') }} — Actualidad
+                                            @elseif ($education->ended_on)
+                                                {{ $education->ended_on->translatedFormat('Y') }}
+                                            @else
+                                                Formación
+                                            @endif
                                         </p>
                                         <h3 class="mt-2 text-base font-semibold text-slate-900">{{ $education->program }}</h3>
                                         <p class="mt-1 text-sm text-slate-600">{{ $education->institution }}</p>

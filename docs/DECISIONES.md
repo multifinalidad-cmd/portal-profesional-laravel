@@ -64,6 +64,9 @@
 - El perfil solo se considera público cuando `is_published` es verdadero y existen nombre, titular y biografía. En caso contrario se muestra un estado vacío y se sirve con `noindex, follow`.
 - Las secciones del inicio se activan, desactivan y reordenan desde el CMS. **Las secciones vacías se ocultan** (por ejemplo, perfil no publicado o módulos de E3/E4 aún inexistentes).
 - Las fechas se almacenan en UTC y se presentan en `America/Bogota` en las vistas.
+- La formación admite `started_on` nulo porque una hoja de vida suele indicar solo el año de grado; la vista muestra un único año cuando no hay fecha de inicio y el orden usa `COALESCE(ended_on, started_on)`.
+- Las certificaciones se ordenan por fecha de emisión y luego por orden manual; sin fecha quedan al final.
+- Los datos de contacto del sitio (`email`, `phone`, `whatsapp`) se cargan como marcadores de ejemplo y se reemplazan desde `Identidad`; no se publican datos personales sin confirmación explícita (por ejemplo, número de documento).
 
 ## Git y despliegue
 

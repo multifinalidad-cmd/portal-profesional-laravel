@@ -38,7 +38,7 @@ class EducationRelationManager extends RelationManager
                     ->maxLength(200),
                 DatePicker::make('started_on')
                     ->label('Inicio')
-                    ->required()
+                    ->helperText('Opcional cuando solo se conoce el año de grado.')
                     ->displayFormat('m/Y')
                     ->native(false),
                 DatePicker::make('ended_on')
@@ -75,6 +75,7 @@ class EducationRelationManager extends RelationManager
                 TextColumn::make('started_on')
                     ->label('Inicio')
                     ->date('m/Y')
+                    ->placeholder('Sin dato')
                     ->sortable(),
                 TextColumn::make('ended_on')
                     ->label('Fin')

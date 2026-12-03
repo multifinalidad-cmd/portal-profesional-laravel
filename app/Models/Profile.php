@@ -51,12 +51,16 @@ class Profile extends Model
 
     public function education(): HasMany
     {
-        return $this->hasMany(Education::class)->orderByDesc('started_on')->orderByDesc('id');
+        return $this->hasMany(Education::class)
+            ->orderByRaw('COALESCE(ended_on, started_on) DESC')
+            ->orderBy('sort_order');
     }
 
     public function certifications(): HasMany
     {
-        return $this->hasMany(Certification::class)->orderByDesc('issued_on')->orderByDesc('id');
+        return $this->hasMany(Certification::class)
+            ->orderByDesc('issued_on')
+            ->orderBy('sort_order');
     }
 
     public function skills(): HasMany

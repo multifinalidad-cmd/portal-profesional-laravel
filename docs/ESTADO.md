@@ -64,6 +64,8 @@ No se ha iniciado E3 (servicios, proyectos, páginas y contacto). Las rutas `/se
 - Perfil público `/perfil` con estado vacío explícito mientras no esté publicado o falte nombre/titular/biografía.
 - El perfil oculto no aparece en el inicio; el perfil publicado se resume en la portada.
 - Enlaces de credenciales y CV restringidos a HTTPS/descarga controlada.
+- `education.started_on` es opcional: la hoja de vida solo aporta el año de grado, así que la formación puede registrarse con la fecha de finalización únicamente.
+- Datos reales de la hoja de vida cargados como **borrador sin publicar**: nombre, titular, resumen, tres experiencias, dos formaciones, cinco estudios complementarios y siete habilidades. Pendiente de confirmar el reparto de funciones entre los dos empleos y el emisor de cada diplomado.
 
 ### Inicio administrable
 
@@ -110,7 +112,8 @@ Cobertura actual:
 ## Bloqueos y limitaciones
 
 - **MySQL no está instalado** en el equipo local. Todo el desarrollo local usa SQLite; MySQL queda documentado como destino de producción.
-- **No hay datos profesionales reales** todavía. El sitio es un placeholder identificado y no indexable; no se inventan clientes, proyectos, certificaciones ni métricas.
+- **Contenido real solo del perfil**: la hoja de vida del titular está cargada como borrador no publicado. Servicios, proyectos, blog, clientes y métricas siguen sin contenido; no se inventan.
+- **Datos de contacto de ejemplo** (`contacto@ejemplo.com`, `+57 300 000 0000`, WhatsApp `573000000000`): son marcadores visibles en el pie hasta que se reemplacen por los datos reales desde `Identidad`.
 - **Cuenta administradora local creada** (`admin@portal.test`) solo para pruebas. La contraseña no se versiona y debe cambiarse; el MFA es opcional en local y se configurará al reactivar la exigencia.
 - **Assets del frontend compilados** con `npm run build`. `public/build` está excluido del repositorio; para desarrollo usar `npm run dev`.
 - **Servidor local verificado** en `http://127.0.0.1:8000`.

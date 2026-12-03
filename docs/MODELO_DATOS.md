@@ -97,7 +97,7 @@ Perfil profesional único (singleton).
 | `profile_id` | FK `profiles` | `cascadeOnDelete` |
 | `institution`, `program` | string | |
 | `description` | text nullable | |
-| `started_on` | date | |
+| `started_on` | date nullable | Opcional: muchas hojas de vida solo indican el año de grado |
 | `ended_on` | date nullable | |
 | `sort_order` | unsigned int | |
 | `is_visible` | boolean | |
