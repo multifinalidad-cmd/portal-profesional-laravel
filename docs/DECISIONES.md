@@ -4,27 +4,66 @@
 
 - **Laravel 12.75.0 / PHP 8.4.28**: versión con soporte de seguridad y compatible con las dependencias elegidas. Dependencias fijadas con `composer.lock`.
 - **Filament 5.12.4** para el CMS en `/admin`. Se descartó fijar `5.0.0` porque Composer lo bloqueó por avisos de seguridad; se instaló la versión estable actual. Se verificó compatibilidad con Laravel 12 y PHP 8.4.
-- **Tailwind CSS 4 + Vite 7 + Alpine.js 3** para el frontend público. Alpine se usa solo para el menú móvil; no se añade JavaScript innecesario.
+- **Tailwind CSS 4 + Vite 7 + Alpine.js 3** para el frontend público. Alpine se usa solo para el menú móvil y los selectores del CMS; no se añade JavaScript innecesario.
 - **SQLite en local** porque no hay servicio MySQL instalado. **MySQL/MariaDB es el destino de producción**; no se sustituye el requisito de forma silenciosa. La configuración de ejemplo incluye el bloque MySQL comentado.
 - **Livewire** se usa a través de Filament. No se añaden componentes Livewire propios mientras Blade + Alpine resuelvan la necesidad.
 
 ## Seguridad y roles
 
-- Campo `users.role` con enum `App\Enums\UserRole` (`admin`, `editor`) en lugar de instalar un paquete de roles en E1. Los permisos se gestionan con gates/policies; se migrará a permisos granulares si la matriz lo exige.
+- Campo `users.role` con enum `App\Enums\UserRole` (`admin`, `editor`) en lugar de instalar un paquete de roles. Los permisos se gestionan con gates/policies; se migrará a permisos granulares si la matriz lo exige.
 - `admin` y `editor` acceden al panel; solo `admin` puede gestionar usuarios y configuración sensible (`manageUsers`, `manageSettings`).
+- En E2, los editores pueden gestionar perfil, multimedia, menús, redes sociales y secciones del inicio. La identidad y el SEO global quedan restringidos a administradores mediante `ManageSite::canAccess()`.
 - **MFA** con `Filament\Auth\MultiFactor\App\AppAuthentication` y códigos de recuperación. Los secretos se cifran con el cast `encrypted` de Filament. Es **obligatorio fuera de `local`/`testing`**; en local se desactivó temporalmente la exigencia por petición del usuario, manteniéndolo disponible como opción. Debe reactivarse antes de cualquier despliegue.
 - **Sin registro público** ni cuentas demo. La primera cuenta se crea con `php artisan app:create-admin`.
 - Contraseñas mínimas de 12 caracteres al crear administradores.
 - Sesiones con `HttpOnly`, `SameSite=Lax`, cifrado de sesión en producción y `Secure` obligatorio bajo HTTPS.
 - Cabeceras de seguridad globales mediante `App\Http\Middleware\SecurityHeaders`. La CSP se pospone hasta conocer las integraciones permitidas.
-- El sitio público permanece en `noindex, nofollow` mientras `config('site.is_placeholder')` sea verdadero.
+- Enlaces externos (menús, redes, credenciales y CV) solo se aceptan con **HTTPS**. Las URL externas se abren con `rel="noopener noreferrer"`.
 
 ## Contenido y diseño
 
-- `config/site.php` contiene solo identidad de estructura y marcadores explícitos. **No se publican datos profesionales inventados.** En E2 se sustituirá por configuración administrable.
-- Diseño Clean Design de la matriz: blanco, gris claro, azul pizarra y acento azul; tarjetas discretas, sin animaciones excesivas ni sliders.
+- `config/site.php` conserva únicamente valores de respaldo de la identidad. La fuente de verdad es `site_settings`, administrable desde Filament.
+- **No se publican datos profesionales inventados.** El sitio se identifica como placeholder y permanece en `noindex, nofollow` mientras `indexable` esté desactivado.
+- Diseño Clean Design de la matriz: blanco, gris claro, azul pizarra y acento configurable; tarjetas discretas, sin animaciones excesivas ni sliders.
 - **Tipografía Nunito**: autoalojada en el portal con `@fontsource-variable/nunito` (variable, vía Vite, sin CDN externa). El panel de Filament la carga con `->font('Nunito')` mediante Bunny Fonts.
 - El componente de iconos propio se movió a `resources/views/components/ui/icon.blade.php` (`x-ui.icon`) porque Filament registra `x-icon` mediante Blade Icons y producía un error 500.
+
+### Configuración del sitio (`site_settings`)
+
+- Almacenamiento clave/valor JSON con **lista blanca** en `App\Support\SiteSettings::DEFAULTS`. Cualquier clave ajena se ignora al guardar y al leer.
+- Caché `site.settings` renovada al guardar. Si la tabla no existe, se devuelven los valores por defecto sin romper el arranque.
+- Los campos de imagen guardan **IDs de `media`**, no rutas, para conservar integridad y bloquear el borrado de archivos en uso.
+
+### Paleta de acento
+
+- Presets `teal`, `blue`, `indigo`, `slate` y `rose`. Cada paleta define tonos 50, 100, 200, 600 y 700 comprobados para contraste AA sobre fondo blanco.
+- El tono 600 se usa en botones y enlaces principales; el 700 en texto sobre superficies claras y estados hover.
+- `teal` con `#0f766e` es el valor por defecto; sustituye al azul inicial tras la comprobación de contraste.
+- El color primario del panel de Filament se ajustó a `#0f766e` (tono 600) para que el texto blanco de los botones cumpla AA. Lighthouse del panel: accesibilidad 100.
+
+### Multimedia
+
+- Biblioteca **reutilizable y privada**: los archivos se guardan en el disco `local` (`storage/app/private`) y **no** se enlazan desde `public/`.
+- `App\Http\Controllers\MediaController` sirve originales y variantes por UUID. Esto permite controlar autorización de archivos privados, cabeceras y borrado sin exponer el almacenamiento.
+- Validación con `fileinfo` sobre el MIME real, no por extensión. Se rechazan SVG y archivos ejecutables camuflados.
+- Variantes WebP 320/640/960 generadas con GD al subir. Si GD/WebP no está disponible, se conserva el original y la vista usa la ruta compatible.
+- Los archivos en uso por `site_settings` o `profiles` **no se pueden eliminar**; el modelo lanza `ValidationException` y el CMS muestra el error.
+- Los PDFs se sirven como `attachment` y con `X-Robots-Tag: noindex, nofollow`. Las imágenes usan caché inmutable de un año.
+- El logotipo de G.A. WEB LAB se importó a la biblioteca (PNG con márgenes recortados) y se asignó a los fondos claro y oscuro.
+
+### Navegación y redes
+
+- Menús `header` y `footer` con dos niveles máximo. Los elementos de tipo ruta solo admiten nombres de `config('site.menu_routes')`; los de tipo URL exigen HTTPS.
+- Los iconos sociales se limitan al enum `SocialIcon`, evitando inyección de clases o HTML desde el CMS.
+- Las listas visibles se ordenan por `sort_order` y se filtran por `is_visible`.
+
+### Perfil y secciones del inicio
+
+- Perfil **singleton**: el CMS crea el registro al entrar si no existe y redirige a edición.
+- Educación, experiencia, certificaciones y habilidades viven en tablas separadas con orden y visibilidad propios; no se serializan en un JSON difícil de consultar.
+- El perfil solo se considera público cuando `is_published` es verdadero y existen nombre, titular y biografía. En caso contrario se muestra un estado vacío y se sirve con `noindex, follow`.
+- Las secciones del inicio se activan, desactivan y reordenan desde el CMS. **Las secciones vacías se ocultan** (por ejemplo, perfil no publicado o módulos de E3/E4 aún inexistentes).
+- Las fechas se almacenan en UTC y se presentan en `America/Bogota` en las vistas.
 
 ## Git y despliegue
 

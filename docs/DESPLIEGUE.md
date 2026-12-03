@@ -2,11 +2,12 @@
 
 ## Requisitos
 
-- PHP 8.4 con `fileinfo`, `gd`, `intl`, `pdo_mysql`, `sodium`, `zip`, `mbstring`, `openssl`, `curl`.
+- PHP 8.4 con `fileinfo`, `gd` (con soporte WebP), `intl`, `pdo_mysql`, `sodium`, `zip`, `mbstring`, `openssl`, `curl`.
 - Composer 2.
 - Node.js 20+ y npm (solo para compilar assets).
 - MySQL 8 / MariaDB 10.6+ en producción.
 - Servidor web con HTTPS y directorio público apuntando a `public/`.
+- Almacenamiento escribible en `storage/app/private` para la biblioteca multimedia.
 
 ## Instalación local (Windows, SQLite)
 
@@ -27,6 +28,8 @@ Crear la primera cuenta administradora (sin credenciales por defecto):
 php artisan app:create-admin
 ```
 
+Las migraciones de E2 crean los menús de encabezado y pie y las seis secciones del inicio. El logotipo debe subirse desde `Identidad → Apariencia` o desde `Multimedia`; no se versiona contenido binario de marca.
+
 En producción/staging, el primer acceso a `/admin` exige configurar la aplicación autenticadora (MFA). En local la exigencia está desactivada temporalmente y MFA queda como opción.
 
 ### Desarrollo de estilos
@@ -34,6 +37,14 @@ En producción/staging, el primer acceso a `/admin` exige configurar la aplicaci
 ```powershell
 npm run dev
 ```
+
+## Multimedia en producción
+
+- Mantener el disco `local` apuntando a `storage/app/private` (valor por defecto de Laravel). **No** crear un enlace simbólico público hacia esa carpeta: los archivos se sirven mediante `MediaController`.
+- Asegurar permisos de escritura para el usuario del servidor web en `storage/` y `storage/app/private/`.
+- Verificar que PHP tenga GD con WebP (`php -m` y `gd_info()`); sin WebP se guardan solo los originales.
+- Los archivos se sirven con caché inmutable; si se reemplaza un archivo, se crea un nuevo registro `media` con otro UUID (no se reutiliza la misma URL).
+- Respaldar `storage/app/private/media` junto con la base de datos. El respaldo debe conservar la relación entre `media.uuid` y los archivos.
 
 ## Producción (MySQL)
 
@@ -52,6 +63,12 @@ composer install --no-dev --optimize-autoloader
 npm ci && npm run build
 php artisan migrate --force
 php artisan filament:assets
+php artisan optimize
+```
+
+`php artisan optimize` agrupa caché de configuración, rutas y vistas. Si se prefiere ejecutar por separado:
+
+```bash
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
@@ -66,6 +83,12 @@ php artisan view:cache
 
 6. Si `QUEUE_CONNECTION=database`, mantener un worker supervisado (`php artisan queue:work`).
 
+7. Tras el primer despliegue, entrar a `/admin/identidad` y:
+   - Completar la identidad real.
+   - Subir logotipo claro/oscuro, favicon e imagen Open Graph.
+   - Revisar menús, redes y secciones del inicio.
+   - Mantener `indexable` desactivado hasta que el contenido esté verificado.
+
 ## Checklist de seguridad antes de publicar
 
 - [ ] HTTPS activo y forzado; HSTS verificado.
@@ -73,11 +96,12 @@ php artisan view:cache
 - [ ] `.env` fuera del repositorio y con permisos restringidos.
 - [ ] Primera cuenta administradora creada y MFA configurado.
 - [ ] Sin cuentas demo ni contraseñas por defecto.
-- [ ] Copias de seguridad de base de datos y archivos, fuera de `public/`.
+- [ ] `storage/app/private` fuera del alcance público y con permisos correctos.
+- [ ] Copias de seguridad de base de datos y de `storage/app/private/media`, fuera de `public/`.
 - [ ] Restauración de respaldo probada.
 - [ ] Dependencias revisadas (`composer audit`, `npm audit`).
 - [ ] CSP definida y probada con Filament y las integraciones permitidas.
-- [ ] `config('site.is_placeholder')` desactivado solo cuando exista contenido real y autorizado.
+- [ ] Contenido real verificado; solo entonces activar `indexable`.
 - [ ] Sitemap, `robots.txt` y metadatos revisados (E4).
 - [ ] Aviso de privacidad y cookies revisados legalmente (E5).
 
@@ -94,3 +118,4 @@ La autenticación se gestiona con Git Credential Manager. No se deben incluir to
 - No hay MySQL instalado en el equipo de desarrollo; las pruebas locales se ejecutan con SQLite.
 - No se ha desplegado en ningún servidor ni contratado servicio alguno.
 - El correo local usa el log (`storage/logs/laravel.log`).
+- La biblioteca multimedia usa el disco local; un despliegue multi-servidor requerirá un disco compartido (S3 u otro) y ajustar `MediaController`.

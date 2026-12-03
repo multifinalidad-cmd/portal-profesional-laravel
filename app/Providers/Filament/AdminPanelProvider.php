@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Support\SiteSettings;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -28,7 +29,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->font('Nunito')
-            ->brandName(config('site.brand'))
+            ->brandName((string) SiteSettings::get('brand', config('site.brand')))
             ->favicon(asset('favicon.svg'))
             ->login()
             ->passwordReset()
@@ -44,7 +45,9 @@ class AdminPanelProvider extends PanelProvider
                 isRequired: ! app()->environment('local', 'testing'),
             )
             ->colors([
-                'primary' => Color::Blue,
+                // Teal 600 se oscurece para que el texto blanco de los botones
+                // mantenga contraste AA (4.5:1) sobre el color de marca.
+                'primary' => [600 => '#0f766e', 700 => '#115e59'] + Color::Teal,
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')

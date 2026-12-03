@@ -3,7 +3,10 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Support\SiteContent;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\View as ViewFacade;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -13,7 +16,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->scoped(SiteContent::class, fn (): SiteContent => new SiteContent());
     }
 
     /**
@@ -21,7 +24,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        view()->share('site', config('site'));
+        ViewFacade::composer(
+            ['layouts.app', 'home', 'profile', 'pages.*', 'errors.*', 'components.site.*'],
+            function (View $view): void {
+                $view->with('site', app(SiteContent::class)->toArray());
+            },
+        );
 
         Gate::define('manageSettings', fn (User $user): bool => $user->isAdmin());
         Gate::define('manageUsers', fn (User $user): bool => $user->isAdmin());

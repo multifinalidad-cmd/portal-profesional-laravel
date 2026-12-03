@@ -21,9 +21,168 @@
 
 `password_reset_tokens`, `sessions`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`.
 
+## Implementado en E2
+
+### `site_settings`
+
+Configuración del sitio como clave/valor JSON.
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `key` | string(100), PK | Solo se aceptan claves de `SiteSettings::DEFAULTS` |
+| `value` | json nullable | Booleanos, textos, IDs de multimedia o arrays simples |
+| `created_at`, `updated_at` | timestamp | UTC |
+
+El acceso se hace mediante `App\Support\SiteSettings`, que aplica valores por defecto, lista blanca y la caché `site.settings`.
+
+### `media`
+
+Biblioteca reutilizable de imágenes y documentos.
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `id` | bigint unsigned, PK | |
+| `uuid` | uuid, único | Clave pública usada en `/media/{uuid}` |
+| `disk` | string(50) | `local`; en producción puede ser otro disco privado |
+| `path` | string(255) | Ruta interna del original |
+| `file_name` | string(255) | Nombre almacenado |
+| `original_name` | string(255) | Nombre original mostrado en el CMS |
+| `mime_type` | string(150), índice | MIME real detectado |
+| `extension` | string(10) | |
+| `size` | unsigned bigint | Bytes |
+| `width`, `height` | unsigned int nullable | Solo imágenes |
+| `title`, `alt`, `credits` | string nullable | Metadatos editoriales |
+| `variants` | json nullable | Mapa ancho → ruta WebP (320/640/960) |
+| `is_private` | boolean | Por defecto `false`; los archivos nunca se sirven desde `public/` |
+| `created_by` | FK `users`, nullable | `nullOnDelete` |
+| `created_at`, `updated_at` | timestamp | UTC |
+
+### `profiles`
+
+Perfil profesional único (singleton).
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `id` | bigint unsigned, PK | |
+| `full_name` | string nullable | Obligatorio para publicar |
+| `headline` | string nullable | Obligatorio para publicar |
+| `bio` | text nullable | Obligatorio para publicar |
+| `location`, `availability` | string nullable | |
+| `photo_media_id` | FK `media`, nullable | `nullOnDelete` |
+| `cv_media_id` | FK `media`, nullable | `nullOnDelete` |
+| `is_published` | boolean | Por defecto `false` |
+| `created_at`, `updated_at` | timestamp | UTC |
+
+### `experiences`
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `id` | bigint unsigned, PK | |
+| `profile_id` | FK `profiles` | `cascadeOnDelete` |
+| `role`, `organization` | string | |
+| `location` | string nullable | |
+| `description` | text nullable | |
+| `started_on` | date | |
+| `ended_on` | date nullable | |
+| `is_current` | boolean | |
+| `sort_order` | unsigned int | |
+| `is_visible` | boolean | |
+| `created_at`, `updated_at` | timestamp | UTC |
+
+### `education`
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `id` | bigint unsigned, PK | |
+| `profile_id` | FK `profiles` | `cascadeOnDelete` |
+| `institution`, `program` | string | |
+| `description` | text nullable | |
+| `started_on` | date | |
+| `ended_on` | date nullable | |
+| `sort_order` | unsigned int | |
+| `is_visible` | boolean | |
+| `created_at`, `updated_at` | timestamp | UTC |
+
+### `certifications`
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `id` | bigint unsigned, PK | |
+| `profile_id` | FK `profiles` | `cascadeOnDelete` |
+| `name`, `issuer` | string | |
+| `description` | text nullable | |
+| `issued_on`, `expires_on` | date nullable | |
+| `credential_url` | string nullable | Solo HTTPS en la vista pública |
+| `sort_order` | unsigned int | |
+| `is_visible` | boolean | |
+| `created_at`, `updated_at` | timestamp | UTC |
+
+### `skills`
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `id` | bigint unsigned, PK | |
+| `profile_id` | FK `profiles` | `cascadeOnDelete` |
+| `name` | string | |
+| `category` | string nullable | Agrupa habilidades en el perfil |
+| `sort_order` | unsigned int | |
+| `is_visible` | boolean | |
+| `created_at`, `updated_at` | timestamp | UTC |
+
+### `menus`
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `id` | bigint unsigned, PK | |
+| `location` | string(20), único | `header` o `footer` |
+| `name` | string | |
+| `is_active` | boolean | |
+| `created_at`, `updated_at` | timestamp | UTC |
+
+### `menu_items`
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `id` | bigint unsigned, PK | |
+| `menu_id` | FK `menus` | `cascadeOnDelete` |
+| `parent_id` | FK `menu_items`, nullable | Máximo dos niveles en la interfaz |
+| `label` | string | |
+| `type` | string(10) | `route` o `url` |
+| `route_name` | string nullable | Debe existir en `config('site.menu_routes')` |
+| `url` | string(2048) nullable | Solo HTTPS para enlaces externos |
+| `target` | string(10) | `_self` o `_blank` |
+| `sort_order` | unsigned int | |
+| `is_visible` | boolean | |
+| `created_at`, `updated_at` | timestamp | UTC |
+
+### `social_links`
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `id` | bigint unsigned, PK | |
+| `label` | string | |
+| `icon` | string(20) | Enum `SocialIcon` |
+| `url` | string(2048) | Solo HTTPS |
+| `sort_order` | unsigned int | |
+| `is_visible` | boolean | |
+| `created_at`, `updated_at` | timestamp | UTC |
+
+### `home_sections`
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `id` | bigint unsigned, PK | |
+| `key` | string(50), único | `hero`, `profile`, `services`, `projects`, `blog`, `contact` |
+| `title`, `subtitle` | string nullable | Editables desde el CMS |
+| `is_visible` | boolean | |
+| `sort_order` | unsigned int | Orden de aparición |
+| `created_at`, `updated_at` | timestamp | UTC |
+
+La migración de E2 crea por defecto los menús de encabezado y pie con seis enlaces, y las seis secciones del inicio.
+
 ## Previsto para etapas posteriores (no implementado)
 
-Según `MATRIZ_MAESTRA.md`: `site_settings`, `profile`, `experiences`, `education`, `certifications`, `skills`, `services`, `service_categories`, `projects`, `project_categories`, `technologies` y pivotes, `posts`, `categories`, `tags`, `media`, `pages`, `page_blocks`, `home_sections`, `menus`, `menu_items`, `social_links`, `contact_messages`, `contact_notes`, `redirects`, `ad_slots`, `audit_logs`.
+Según `MATRIZ_MAESTRA.md`: `services`, `service_categories`, `projects`, `project_categories`, `technologies` y pivotes, `posts`, `categories`, `tags`, `media_relations`, `pages`, `page_blocks`, `contact_messages`, `contact_notes`, `redirects`, `ad_slots`, `audit_logs`.
 
 Reglas acordadas:
 

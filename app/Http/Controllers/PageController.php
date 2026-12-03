@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Profile;
 use Illuminate\Contracts\View\View;
 
 class PageController extends Controller
@@ -13,11 +14,20 @@ class PageController extends Controller
 
     public function profile(): View
     {
-        return $this->placeholder(
-            title: 'Perfil',
-            description: 'Biografía, formación, experiencia, habilidades y currículum descargable.',
-            stage: 'E2',
-        );
+        $profile = Profile::current();
+
+        if ($profile?->isPubliclyVisible()) {
+            $profile->load([
+                'experiences' => fn ($query) => $query->where('is_visible', true),
+                'education' => fn ($query) => $query->where('is_visible', true),
+                'certifications' => fn ($query) => $query->where('is_visible', true),
+                'skills' => fn ($query) => $query->where('is_visible', true),
+            ]);
+        } else {
+            $profile = null;
+        }
+
+        return view('profile', ['profile' => $profile]);
     }
 
     public function services(): View
