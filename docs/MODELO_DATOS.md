@@ -196,6 +196,27 @@ Bloques repetibles de las secciones del inicio (ventajas, etapas del proceso y p
 
 Índice `(section, sort_order)`. La migración siembra contenido inicial editable; las secciones sin bloques visibles no se renderizan.
 
+### `quote_requests`
+
+Solicitudes enviadas desde el formulario público `/cotizar`.
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `id` | bigint unsigned, PK | |
+| `name` | string(120) | Nombre de contacto |
+| `email` | string(180) | Correo para responder |
+| `phone` | string(40) nullable | Teléfono o WhatsApp, validado con caracteres permitidos |
+| `company` | string(160) nullable | Empresa o marca |
+| `project_type` | string(30) | Enum `ProjectType`: sitio, tienda, aplicación, rediseño, mantenimiento u otro |
+| `budget` | string(80) nullable | Texto libre; no se imponen rangos |
+| `message` | text | Descripción del proyecto |
+| `status` | string(20) | Enum `QuoteStatus`: `pending`, `contacted`, `closed` |
+| `internal_notes` | text nullable | Solo visibles en el panel |
+| `privacy_accepted_at` | timestamp nullable | Evidencia del consentimiento; no se guarda IP |
+| `created_at`, `updated_at` | timestamp | UTC |
+
+Índice `(status, created_at)`. Los datos originales no se editan desde el panel; solo se gestionan estado y notas. No se almacenan IP ni user-agent para reducir datos personales.
+
 ## Previsto para etapas posteriores (no implementado)
 
 Según `MATRIZ_MAESTRA.md`: `services`, `service_categories`, `projects`, `project_categories`, `technologies` y pivotes, `posts`, `categories`, `tags`, `media_relations`, `pages`, `page_blocks`, `contact_messages`, `contact_notes`, `redirects`, `ad_slots`, `audit_logs`.

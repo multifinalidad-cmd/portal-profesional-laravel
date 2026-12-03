@@ -25,7 +25,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         ViewFacade::composer(
-            ['layouts.app', 'home', 'profile', 'pages.*', 'errors.*', 'components.site.*'],
+            ['layouts.app', 'home', 'profile', 'quote', 'pages.*', 'errors.*', 'components.site.*'],
             function (View $view): void {
                 $view->with('site', app(SiteContent::class)->toArray());
             },

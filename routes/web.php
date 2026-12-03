@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\QuoteController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PageController::class, 'home'])->name('home');
@@ -9,7 +10,26 @@ Route::get('/perfil', [PageController::class, 'profile'])->name('profile');
 Route::get('/servicios', [PageController::class, 'services'])->name('services.index');
 Route::get('/proyectos', [PageController::class, 'projects'])->name('projects.index');
 Route::get('/blog', [PageController::class, 'blog'])->name('blog.index');
-Route::get('/contacto', [PageController::class, 'contact'])->name('contact');
+
+Route::get('/cotizar', [QuoteController::class, 'create'])->name('quote');
+Route::post('/cotizar', [QuoteController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('quote.store');
+
+// La ruta histórica de contacto se conserva como acceso al cotizador.
+Route::redirect('/contacto', '/cotizar')->name('contact');
+
+Route::get('/ads.txt', function () {
+    $client = (string) config('adsense.client');
+
+    abort_unless(config('adsense.enabled') && filled($client), 404);
+
+    $publisher = str_starts_with($client, 'ca-') ? substr($client, 3) : $client;
+
+    return response("google.com, {$publisher}, DIRECT, f08c47fec0942fa0\n", 200, [
+        'Content-Type' => 'text/plain; charset=UTF-8',
+    ]);
+})->name('ads.txt');
 
 Route::get('/media/{media:uuid}/{variant?}', [MediaController::class, 'show'])
     ->where('variant', '[0-9]+')

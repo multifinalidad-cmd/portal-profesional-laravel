@@ -14,6 +14,41 @@
     @section('robots', 'noindex, follow')
 @endif
 
+@if ($isVisible)
+    @push('structured_data')
+        @php
+            $person = array_filter([
+                '@type' => 'Person',
+                '@id' => route('profile').'#person',
+                'name' => $profile->full_name,
+                'url' => route('profile'),
+                'jobTitle' => $profile->headline,
+                'description' => $profile->bio,
+                'image' => $photo?->url(640),
+                'address' => $profile->location,
+                'sameAs' => array_values(array_map(fn (array $social): string => $social['url'], $site['socials'])),
+                'knowsAbout' => $profile->skills->pluck('name')->values()->all(),
+            ], fn ($value): bool => filled($value));
+
+            $structuredData = [
+                '@context' => 'https://schema.org',
+                '@graph' => [
+                    $person,
+                    [
+                        '@type' => 'ProfilePage',
+                        'url' => route('profile'),
+                        'name' => $profile->full_name ?: 'Perfil profesional',
+                        'inLanguage' => 'es-CO',
+                        'mainEntity' => ['@id' => route('profile').'#person'],
+                    ],
+                ],
+            ];
+        @endphp
+
+        <script type="application/ld+json">{!! json_encode($structuredData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+    @endpush
+@endif
+
 @section('content')
     @if (! $isVisible)
         <section class="border-b border-slate-200 bg-slate-50" aria-labelledby="perfil-vacio">
@@ -32,7 +67,7 @@
                         Volver al inicio
                         <x-ui.icon name="arrow-left" :size="17" />
                     </a>
-                    <a href="{{ route('contact') }}" class="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50">
+                    <a href="{{ route('quote') }}" class="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50">
                         Hablar de un proyecto
                         <x-ui.icon name="arrow-up-right" :size="17" />
                     </a>
@@ -108,8 +143,8 @@
                                 Descargar CV
                             </a>
                         @endif
-                        <a href="{{ route('contact') }}" class="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50">
-                            Contacto
+                        <a href="{{ route('quote') }}" class="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50">
+                            Cotizar un proyecto
                             <x-ui.icon name="arrow-up-right" :size="16" />
                         </a>
                     </div>
@@ -274,8 +309,8 @@
                         <p class="mt-2 text-sm leading-relaxed text-slate-300">
                             Cuéntame qué necesitas y revisamos el siguiente paso.
                         </p>
-                        <a href="{{ route('contact') }}" class="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-slate-100">
-                            Contacto
+                        <a href="{{ route('quote') }}" class="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-slate-100">
+                            Cotizar un proyecto
                             <x-ui.icon name="arrow-up-right" :size="16" />
                         </a>
                     </section>

@@ -72,6 +72,23 @@
 - Las certificaciones se ordenan por fecha de emisión y luego por orden manual; sin fecha quedan al final.
 - Los datos de contacto del sitio (`email`, `phone`, `whatsapp`) se cargan como marcadores de ejemplo y se reemplazan desde `Identidad`; no se publican datos personales sin confirmación explícita (por ejemplo, número de documento).
 
+### Cotizador
+
+- El formulario vive en `/cotizar`; `/contacto` redirige con `301` al cotizador para conservar enlaces y evitar contenido duplicado.
+- Los envíos se guardan en `quote_requests`, no se envían por correo todavía. La persona ve una confirmación y el equipo revisa la solicitud en **Solicitudes → Cotizaciones**.
+- Validación en servidor con mensajes en español, consentimiento obligatorio y `privacy_accepted_at` como evidencia. **No se guarda IP ni user-agent** para reducir datos personales.
+- Antispam sin servicios externos: honeypot `website` (los envíos con valor se descartan silenciosamente) y `throttle:10,1` por IP.
+- Los datos originales de la solicitud no se editan en el panel; solo se cambia el estado (`pending`, `contacted`, `closed`) y se añaden notas internas. Esto preserva la evidencia de lo que la persona envió.
+- Los textos editables del cotizador (título, introducción, nota y confirmación) viven en `site_settings` y se gestionan desde **Identidad y sitio**.
+
+### AdSense y SEO
+
+- AdSense se configura **por entorno** (`ADSENSE_ENABLED`, `ADSENSE_CLIENT`, `ADSENSE_AUTO_ADS`) y no desde el CMS: el ID de editor es infraestructura y no debe quedar en la base de datos editable.
+- Desactivado por defecto. El script y la meta de verificación solo se inyectan con `ADSENSE_ENABLED=true` y un ID válido; `/ads.txt` responde `404` mientras esté apagado.
+- No se publican bloques de anuncios hasta tener contenido real, aprobación de Google, política de privacidad/consentimiento y CSP revisada.
+- Los datos estructurados se construyen solo con contenido del CMS: `ProfessionalService` + `WebSite` + `FAQPage` en el inicio, `ContactPage` + `BreadcrumbList` en el cotizador y `Person` + `ProfilePage` en el perfil publicado. El `FAQPage` se omite si no hay preguntas con respuesta.
+- La indexación permanece desactivada (`indexable = false`) hasta revisar el contenido real; los metadatos, canonical, `hreflang` y JSON-LD quedan listos para ese momento.
+
 ## Git y despliegue
 
 - Repositorio remoto de GitHub, rama `main`.

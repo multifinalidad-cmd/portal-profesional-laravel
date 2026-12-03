@@ -72,16 +72,41 @@ No se ha iniciado E3 (servicios, proyectos, páginas y contacto). Las rutas `/se
 
 - Nueve secciones (`hero`, `profile`, `benefits`, `process`, `services`, `projects`, `faq`, `blog`, `contact`) con visibilidad y orden.
 - Las secciones sin contenido se ocultan automáticamente (incluido el perfil no publicado).
-- Portada con logotipo real de G.A. WEB LAB, mensaje de sitio en construcción y metadatos desde el CMS.
+- Portada con logotipo real de G.A. WEB LAB, copy editable desde el CMS y aviso de entorno mientras el sitio no sea indexable.
 
 ### Bloques de contenido del inicio
 
-- Tres secciones nuevas, editables y reordenables: `benefits` (“Por qué trabajar conmigo”), `process` (“Cómo trabajamos”) y `faq` (“Preguntas frecuentes”).
+- Tres secciones nuevas, editables y reordenables: `benefits` (“Diseño y desarrollo web con trato directo”), `process` (“Cómo desarrollamos tu proyecto web”) y `faq` (“Preguntas frecuentes sobre diseño y desarrollo web”).
 - Cada elemento vive en `home_blocks` (sección, título, descripción, orden y visibilidad) con recurso propio **Bloques del inicio** en el CMS, filtro por sección y orden por arrastre.
 - Una sección sin bloques visibles no se renderiza; si se desactiva en **Secciones del inicio**, tampoco aparecen sus bloques.
 - El acordeón de preguntas usa `<details>` nativo, sin JavaScript adicional, y el texto se escapa como el resto del CMS.
 - Contenido inicial sembrado como borrador editable: 5 ventajas, 5 etapas y 6 preguntas. No incluye métricas, clientes ni testimonios.
 - Títulos y subtítulos de cada sección se cambian en **Secciones del inicio**; los elementos, en **Bloques del inicio**. Nada requiere tocar código.
+
+### Cotizador
+
+- Formulario público en `/cotizar`; `/contacto` redirige al cotizador para no duplicar contenido.
+- Campos: nombre, correo, teléfono/WhatsApp, empresa, tipo de proyecto, presupuesto estimado, descripción y consentimiento de datos.
+- Validación en servidor, protección CSRF, honeypot y límite de 10 envíos por minuto por IP. No se usa CAPTCHA de terceros.
+- Cada solicitud se guarda en `quote_requests` y se consulta en **Solicitudes → Cotizaciones** del panel. Allí se ve el mensaje completo, se cambia el estado (nueva, contactada, cerrada) y se añaden notas internas; los datos originales no se editan.
+- El envío no publica datos personales ni envía correos todavía: `MAIL_MAILER=log` y no hay notificación configurada. La persona ve una confirmación y el registro queda en el panel.
+- Textos de la página (título, introducción, nota lateral y confirmación) se editan en **Identidad y sitio → Inicio → Cotizador**.
+
+### SEO y datos estructurados
+
+- Título, descripción, canonical, Open Graph, Twitter Card y `hreflang` `es-CO`/`x-default` en el layout público.
+- Copy por defecto orientado a intención de búsqueda real: “Diseño y desarrollo web a medida”, Laravel/Tailwind/Filament, accesibilidad y administración de contenido. No incluye métricas, clientes ni resultados inventados.
+- JSON-LD generado solo con datos del CMS: `ProfessionalService` + `WebSite` + `FAQPage` en el inicio; `ContactPage` + `BreadcrumbList` en el cotizador; `Person` + `ProfilePage` en el perfil publicado.
+- El FAQPage se emite únicamente cuando la sección FAQ está visible y tiene preguntas con respuesta.
+- `noindex, nofollow` global mientras `indexable` esté desactivado; el perfil no publicado usa `noindex, follow`. La optimización está lista, pero la indexación sigue apagada hasta revisar el contenido real.
+- Lighthouse del inicio y del cotizador: **Accesibilidad 100, Buenas prácticas 100, SEO 100**.
+
+### Google AdSense (preparado, desactivado)
+
+- Configuración por entorno en `config/adsense.php`: `ADSENSE_ENABLED`, `ADSENSE_CLIENT` y `ADSENSE_AUTO_ADS`.
+- El script de AdSense y la meta de verificación solo se cargan si `ADSENSE_ENABLED=true` y hay un ID de editor. `/ads.txt` responde 404 mientras esté desactivado.
+- No se incluyen bloques de anuncios en el contenido porque todavía no hay artículos ni aprobación. La activación requiere contenido real, sitio indexable, política de privacidad/consentimiento y revisión de CSP.
+- El ID de editor no se guarda en el CMS: es infraestructura y se define en `.env`.
 
 ### Multimedia
 
@@ -97,9 +122,10 @@ No se ha iniciado E3 (servicios, proyectos, páginas y contacto). Las rutas `/se
 ### Accesibilidad, SEO y pruebas
 
 - Lighthouse sobre el inicio público (navegador real, build de producción): **Accesibilidad 100, Buenas prácticas 100, SEO 100**.
+- Lighthouse sobre `/cotizar`: **Accesibilidad 100, Buenas prácticas 100, SEO 100**.
 - Panel de administración: **Accesibilidad 100** tras ajustar el tono 600 del color primario para contraste AA.
 - `noindex, nofollow` global mientras `indexable` esté desactivado; `noindex, follow` en el perfil no publicado.
-- Pruebas automatizadas: **46 pruebas, 142 aserciones, todas pasando**.
+- Pruebas automatizadas: **57 pruebas, 199 aserciones, todas pasando**.
 
 ## Pruebas ejecutadas
 
@@ -107,7 +133,7 @@ No se ha iniciado E3 (servicios, proyectos, páginas y contacto). Las rutas `/se
 php artisan test
 ```
 
-Resultado real: `Tests: 46 passed (142 assertions)`.
+Resultado real: `Tests: 57 passed (199 assertions)`.
 
 Cobertura actual:
 
@@ -117,6 +143,9 @@ Cobertura actual:
 - Guardado de identidad desde Livewire y persistencia en `site_settings`.
 - Inicio y perfil alimentados por el CMS, escape de XSS, visibilidad de secciones y cambio de `robots`.
 - Bloques del inicio: render por sección, visibilidad individual, ocultamiento de secciones sin bloques y escape de XSS en preguntas y respuestas.
+- Cotizador: formulario público, validación, consentimiento, honeypot, almacenamiento, redirección de `/contacto` y gestión de estado/notas en el panel.
+- AdSense: apagado por defecto, carga condicional del script y publicación de `ads.txt` solo con configuración válida.
+- SEO: datos estructurados de inicio, cotizador y perfil publicado; canonical del cotizador.
 - Validación de MIME/tamaño, variantes WebP, cabeceras de imágenes y PDFs, acceso a multimedia privada y bloqueo de borrado en uso.
 - Publicación condicionada del perfil y ocultamiento de datos no públicos.
 
@@ -124,7 +153,9 @@ Cobertura actual:
 
 - **MySQL no está instalado** en el equipo local. Todo el desarrollo local usa SQLite; MySQL queda documentado como destino de producción.
 - **Contenido real solo del perfil**: la hoja de vida del titular está cargada como borrador no publicado. Servicios, proyectos, blog, clientes y métricas siguen sin contenido; no se inventan.
-- **Datos de contacto de ejemplo** (`contacto@ejemplo.com`, `+57 300 000 0000`, WhatsApp `573000000000`): son marcadores visibles en el pie hasta que se reemplacen por los datos reales desde `Identidad`.
+- **Datos de contacto de ejemplo** (`contacto@ejemplo.com`, `+57 300 000 0000`, WhatsApp `573000000000`): son marcadores visibles en el pie y en el cotizador hasta que se reemplacen por los datos reales desde `Identidad`.
+- **Cotizador sin notificación por correo**: las solicitudes se guardan en el panel, pero no se envía aviso hasta configurar SMTP y una notificación.
+- **AdSense desactivado**: falta aprobación de Google, contenido indexable, política de privacidad/consentimiento y ajuste de CSP. El código queda preparado, no activo.
 - **Cuenta administradora local creada** (`admin@portal.test`) solo para pruebas. La contraseña no se versiona y debe cambiarse; el MFA es opcional en local y se configurará al reactivar la exigencia.
 - **Assets del frontend compilados** con `npm run build`. `public/build` está excluido del repositorio; para desarrollo usar `npm run dev`.
 - **Servidor local verificado** en `http://127.0.0.1:8000`.
@@ -135,8 +166,9 @@ Cobertura actual:
 
 ## Próximos pasos (no iniciados)
 
-1. E3: servicios, proyectos, páginas dinámicas y formulario de contacto con antispam y correo real.
+1. E3: servicios, proyectos, páginas dinámicas y notificación por correo de las cotizaciones.
 2. E4: blog, SEO completo, `robots.txt`, sitemap y redirecciones.
-3. Validar el flujo MFA en navegador y reactivar su obligatoriedad antes de producción.
-4. Definir la política CSP antes de producción.
-5. Revisar el contenido real con el usuario antes de activar la indexación.
+3. Crear política de privacidad y definir consentimiento de cookies antes de activar AdSense.
+4. Validar el flujo MFA en navegador y reactivar su obligatoriedad antes de producción.
+5. Definir la política CSP antes de producción.
+6. Revisar el contenido real con el usuario antes de activar la indexación.

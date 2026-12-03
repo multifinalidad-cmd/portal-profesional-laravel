@@ -19,7 +19,16 @@
     <meta name="author" content="{{ $site['display_name'] }}">
     <meta name="theme-color" content="#ffffff">
     <link rel="canonical" href="{{ url()->current() }}">
+    <link rel="alternate" hreflang="es-co" href="{{ url()->current() }}">
+    <link rel="alternate" hreflang="x-default" href="{{ url()->current() }}">
     <link rel="icon" href="{{ $faviconUrl }}" type="{{ $faviconType }}">
+
+    @if (config('adsense.enabled') && filled(config('adsense.client')))
+        <meta name="google-adsense-account" content="{{ config('adsense.client') }}">
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ config('adsense.client') }}" crossorigin="anonymous"></script>
+    @endif
+
+    @stack('structured_data')
 
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="{{ $site['brand'] }}">

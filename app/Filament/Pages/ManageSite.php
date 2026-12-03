@@ -149,7 +149,31 @@ class ManageSite extends Page
                                         TextInput::make('header_cta_label')
                                             ->label('Botón del encabezado')
                                             ->maxLength(60)
-                                            ->helperText('Se enlaza a Contacto. Déjalo vacío para ocultarlo.'),
+                                            ->helperText('Se enlaza al cotizador. Déjalo vacío para ocultarlo.'),
+                                    ])
+                                    ->columns(2),
+                                Section::make('Cotizador')
+                                    ->description('Textos de la página pública /cotizar. Las solicitudes se guardan en el panel, en Solicitudes → Cotizaciones.')
+                                    ->schema([
+                                        TextInput::make('quote_title')
+                                            ->label('Título de la página')
+                                            ->required()
+                                            ->maxLength(120),
+                                        Textarea::make('quote_intro')
+                                            ->label('Introducción')
+                                            ->rows(3)
+                                            ->maxLength(500)
+                                            ->columnSpanFull(),
+                                        Textarea::make('quote_note')
+                                            ->label('Nota lateral')
+                                            ->rows(2)
+                                            ->maxLength(300)
+                                            ->columnSpanFull(),
+                                        Textarea::make('quote_success')
+                                            ->label('Mensaje de confirmación')
+                                            ->rows(3)
+                                            ->maxLength(500)
+                                            ->columnSpanFull(),
                                     ])
                                     ->columns(2),
                                 Section::make('Llamada a la acción final')

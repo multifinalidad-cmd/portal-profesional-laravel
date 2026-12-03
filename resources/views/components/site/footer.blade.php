@@ -98,9 +98,9 @@
                     @endforeach
                     @if (! $site['email'] && ! $site['phone'] && ! $site['whatsapp_url'] && $site['socials'] === [])
                         <li>
-                            <a href="{{ route('contact') }}" class="inline-flex items-center gap-2 text-slate-600 transition hover:text-slate-900">
+                            <a href="{{ route('quote') }}" class="inline-flex items-center gap-2 text-slate-600 transition hover:text-slate-900">
                                 <x-ui.icon name="mail" :size="15" />
-                                Formulario de contacto
+                                Cotizar un proyecto
                             </a>
                         </li>
                     @endif

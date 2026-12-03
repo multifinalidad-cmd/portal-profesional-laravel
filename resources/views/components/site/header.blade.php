@@ -60,8 +60,8 @@
         </nav>
 
         <div class="flex items-center gap-2">
-            @if (filled($site['header_cta_label']) && \Illuminate\Support\Facades\Route::has('contact'))
-                <a href="{{ route('contact') }}" class="hidden items-center gap-1.5 rounded-full bg-accent-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-accent-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600 sm:inline-flex">
+            @if (filled($site['header_cta_label']) && \Illuminate\Support\Facades\Route::has('quote'))
+                <a href="{{ route('quote') }}" class="hidden items-center gap-1.5 rounded-full bg-accent-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-accent-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600 sm:inline-flex">
                     {{ $site['header_cta_label'] }}
                     <x-ui.icon name="arrow-up-right" :size="15" />
                 </a>
@@ -125,8 +125,8 @@
                 @endforeach
             @endforeach
 
-            @if (filled($site['header_cta_label']) && \Illuminate\Support\Facades\Route::has('contact'))
-                <a href="{{ route('contact') }}" @click="open = false" class="mt-3 flex items-center justify-center gap-2 rounded-full bg-accent-600 px-4 py-3 text-sm font-semibold text-white hover:bg-accent-700">
+            @if (filled($site['header_cta_label']) && \Illuminate\Support\Facades\Route::has('quote'))
+                <a href="{{ route('quote') }}" @click="open = false" class="mt-3 flex items-center justify-center gap-2 rounded-full bg-accent-600 px-4 py-3 text-sm font-semibold text-white hover:bg-accent-700">
                     {{ $site['header_cta_label'] }}
                     <x-ui.icon name="arrow-up-right" :size="16" />
                 </a>

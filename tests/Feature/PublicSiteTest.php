@@ -18,7 +18,7 @@ class PublicSiteTest extends TestCase
             'servicios' => ['/servicios'],
             'proyectos' => ['/proyectos'],
             'blog' => ['/blog'],
-            'contacto' => ['/contacto'],
+            'cotizar' => ['/cotizar'],
         ];
     }
 

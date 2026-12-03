@@ -56,6 +56,7 @@ npm run dev
    - `DB_CONNECTION=mysql` y credenciales
    - `SESSION_DRIVER=database`, `SESSION_ENCRYPT=true`, `SESSION_SECURE_COOKIE=true`
    - `MAIL_*` con SMTP real
+   - `ADSENSE_ENABLED=false`, `ADSENSE_CLIENT=` y `ADSENSE_AUTO_ADS=false` hasta tener aprobación y contenido publicable
 3. Ejecutar:
 
 ```bash
@@ -104,6 +105,8 @@ php artisan view:cache
 - [ ] Contenido real verificado; solo entonces activar `indexable`.
 - [ ] Sitemap, `robots.txt` y metadatos revisados (E4).
 - [ ] Aviso de privacidad y cookies revisados legalmente (E5).
+- [ ] `ADSENSE_ENABLED` desactivado o, si se va a activar, ID de editor aprobado, `ads.txt` público y CSP/consentimiento revisados.
+- [ ] Buzón o proceso definido para responder las solicitudes de `/cotizar` (hoy solo se guardan en el panel).
 
 ## Git
 

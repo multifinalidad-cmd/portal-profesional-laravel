@@ -57,15 +57,6 @@ class PageController extends Controller
         );
     }
 
-    public function contact(): View
-    {
-        return $this->placeholder(
-            title: 'Contacto',
-            description: 'Formulario de contacto con aviso de privacidad, notificaciones y gestión de solicitudes.',
-            stage: 'E3',
-        );
-    }
-
     private function placeholder(string $title, string $description, string $stage): View
     {
         return view('pages.placeholder', [

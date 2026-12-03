@@ -9,10 +9,65 @@
         return $name && \Illuminate\Support\Facades\Route::has($name) ? route($name) : route($fallback);
     };
 
-    $heroPrimaryUrl = $resolveRoute($site['hero_primary_route'], 'contact');
+    $heroPrimaryUrl = $resolveRoute($site['hero_primary_route'], 'quote');
     $heroSecondaryUrl = $resolveRoute($site['hero_secondary_route'], 'profile');
-    $ctaUrl = $resolveRoute($site['cta_route'], 'contact');
+    $ctaUrl = $resolveRoute($site['cta_route'], 'quote');
 @endphp
+
+@push('structured_data')
+    @php
+        $organization = array_filter([
+            '@type' => 'ProfessionalService',
+            'name' => $site['brand'],
+            'url' => route('home'),
+            'description' => $site['description'],
+            'email' => $site['email'],
+            'telephone' => $site['phone'],
+            'areaServed' => $site['location'],
+            'logo' => $site['logo_light_url'],
+            'sameAs' => array_values(array_map(fn (array $social): string => $social['url'], $site['socials'])),
+        ], fn ($value): bool => filled($value));
+
+        $graph = [
+            $organization,
+            [
+                '@type' => 'WebSite',
+                'name' => $site['brand'],
+                'url' => route('home'),
+                'inLanguage' => 'es-CO',
+            ],
+        ];
+
+        $faqBlocks = $sections->has('faq') ? ($site['blocks']['faq'] ?? collect()) : collect();
+
+        $questions = $faqBlocks
+            ->filter(fn ($item): bool => filled($item->title) && filled($item->description))
+            ->map(fn ($item): array => [
+                '@type' => 'Question',
+                'name' => $item->title,
+                'acceptedAnswer' => [
+                    '@type' => 'Answer',
+                    'text' => strip_tags((string) $item->description),
+                ],
+            ])
+            ->values()
+            ->all();
+
+        if ($questions !== []) {
+            $graph[] = [
+                '@type' => 'FAQPage',
+                'mainEntity' => $questions,
+            ];
+        }
+
+        $structuredData = [
+            '@context' => 'https://schema.org',
+            '@graph' => $graph,
+        ];
+    @endphp
+
+    <script type="application/ld+json">{!! json_encode($structuredData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+@endpush
 
 @section('content')
     @foreach ($sections as $key => $section)

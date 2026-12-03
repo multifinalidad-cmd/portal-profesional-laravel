@@ -17,7 +17,7 @@ return [
     'brand' => 'G.A. WEB LAB',
     'role' => 'Diseño | Desarrollo | Estrategia',
 
-    'description' => 'Portal profesional de diseño, desarrollo web y estrategia. Base técnica construida con Laravel, Filament y Tailwind CSS, preparada para SEO, accesibilidad y rendimiento.',
+    'description' => 'Diseño y desarrollo de sitios web y aplicaciones a medida con Laravel, Tailwind CSS y Filament. Sitios accesibles, rápidos y con un panel para administrar el contenido.',
     'email' => null,
     'phone' => null,
     'whatsapp' => null,
@@ -47,11 +47,12 @@ return [
         'services.index' => 'Servicios',
         'projects.index' => 'Proyectos',
         'blog.index' => 'Blog',
+        'quote' => 'Cotizar',
         'contact' => 'Contacto',
     ],
 
     'seo' => [
-        'title' => 'G.A. WEB LAB — Diseño, desarrollo y estrategia web',
-        'description' => 'Diseño, desarrollo web y estrategia. Servicios, proyectos y artículos sobre construcción de software.',
+        'title' => 'Diseño y desarrollo web a medida | G.A. WEB LAB',
+        'description' => 'Diseño y desarrollo de sitios web y aplicaciones a medida con Laravel. Portafolio, servicios y artículos sobre rendimiento, accesibilidad y seguridad.',
     ],
 ];
