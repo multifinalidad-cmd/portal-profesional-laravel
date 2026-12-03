@@ -244,6 +244,22 @@ class ManageSite extends Page
             ->send();
     }
 
+    /**
+     * Acceso directo a la parte pública para comprobar los cambios sin
+     * abandonar el panel.
+     *
+     * @return array<int, Action>
+     */
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('viewSite')
+                ->label('Ver sitio')
+                ->icon(Heroicon::OutlinedGlobeAlt)
+                ->url(route('home'), shouldOpenInNewTab: true),
+        ];
+    }
+
     public function content(Schema $schema): Schema
     {
         return $schema

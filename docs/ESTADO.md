@@ -47,6 +47,7 @@ No se ha iniciado E3 (servicios, proyectos, páginas y contacto). Las rutas `/se
 - Inicio: portada, botones y destinos limitados a rutas internas permitidas, CTA final.
 - Apariencia: color de acento (`teal`, `blue`, `indigo`, `slate`, `rose`) y selección de logotipo claro/oscuro, favicon e imagen Open Graph desde la biblioteca multimedia.
 - SEO: título y descripción por defecto, interruptor de indexación global.
+- Acceso directo **“Ver sitio”** a la parte pública en tres puntos del panel: menú lateral, menú de usuario y cabecera de `Identidad`. Abre el inicio en una pestaña nueva, sin cerrar la sesión de administración. No ejecuta comandos ni despliega archivos: solo enlaza al sitio publicado.
 
 ### Navegación y redes
 

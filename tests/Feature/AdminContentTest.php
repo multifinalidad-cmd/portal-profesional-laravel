@@ -86,6 +86,22 @@ class AdminContentTest extends TestCase
         $this->assertTrue((bool) SiteSettings::get('indexable'));
     }
 
+    public function test_panel_offers_a_link_to_the_public_site(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->get('/admin')
+            ->assertOk()
+            ->assertSee('Ver sitio')
+            ->assertSee('href="'.route('home').'"', false);
+
+        $this->actingAs($admin)
+            ->get('/admin/identidad')
+            ->assertOk()
+            ->assertSee('href="'.route('home').'"', false);
+    }
+
     public function test_editor_can_reorder_and_edit_navigation(): void
     {
         $editor = User::factory()->create();

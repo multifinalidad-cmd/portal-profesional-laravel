@@ -3,11 +3,13 @@
 namespace App\Providers\Filament;
 
 use App\Support\SiteSettings;
+use Filament\Actions\Action;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Navigation\NavigationItem;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
@@ -57,6 +59,20 @@ class AdminPanelProvider extends PanelProvider
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
                 AccountWidget::class,
+            ])
+            // Acceso directo a la parte pública desde el panel, sin cerrar la
+            // sesión de administración. Abre el inicio en otra pestaña.
+            ->navigationItems([
+                NavigationItem::make('Ver sitio')
+                    ->url(fn (): string => route('home'), shouldOpenInNewTab: true)
+                    ->icon('heroicon-o-globe-alt')
+                    ->sort(1),
+            ])
+            ->userMenuItems([
+                'view-site' => Action::make('viewSite')
+                    ->label('Ver sitio público')
+                    ->icon('heroicon-o-globe-alt')
+                    ->url(fn (): string => route('home'), shouldOpenInNewTab: true),
             ])
             ->middleware([
                 EncryptCookies::class,
