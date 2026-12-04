@@ -128,6 +128,7 @@
 ## Git y despliegue
 
 - Repositorio remoto de GitHub, rama `main`.
+- **Cuenta remota única: `multifinalidad-cmd`** (`https://github.com/multifinalidad-cmd/portal-profesional-laravel.git`). Verificado en la API de GitHub; el usuario `multifinalidad` no existe. Cualquier operación de `push`, `fetch`, PR o despliegue usa esa cuenta.
 - Autenticación con Git Credential Manager y cuenta con permiso de escritura; no se almacenan tokens en el repositorio ni en el chat.
 - `.env`, `vendor`, `node_modules`, `public/build` y las bases SQLite están excluidos por `.gitignore`.
 - Identidad local de commits: `multifinalidad-cmd <364043379+multifinalidad-cmd@users.noreply.github.com>` (GitHub no expone nombre/correo públicos).

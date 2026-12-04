@@ -10,3 +10,4 @@
 - Actualizar docs/ESTADO.md y docs/DECISIONES.md al finalizar cada etapa; registrar pruebas, bloqueos y próximos pasos. Mantener docs/DESPLIEGUE.md y docs/MODELO_DATOS.md cuando cambien.
 - Si hay contradicción entre requisitos o una limitación real del entorno, explicarla antes de aplicar cambios irreversibles. No sustituir requisitos silenciosamente.
 - Al recibir una orden de continuación, ejecutar únicamente la etapa o módulo solicitado y preservar lo ya construido.
+- Para conexiones remotas usar siempre la cuenta **multifinalidad-cmd** de GitHub (`https://github.com/multifinalidad-cmd/portal-profesional-laravel.git`). No crear ni cambiar remotos a otras cuentas sin autorización.
