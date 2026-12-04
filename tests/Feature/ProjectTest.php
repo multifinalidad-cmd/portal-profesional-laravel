@@ -156,7 +156,9 @@ class ProjectTest extends TestCase
             ->assertSee('Proyecto destacado')
             ->assertSee('Segundo proyecto')
             ->assertSee('Tercer proyecto')
-            ->assertDontSee('Proyecto en borrador');
+            ->assertDontSee('Proyecto en borrador')
+            ->assertSee('data-project-track', false)
+            ->assertSee('Pausar el desplazamiento automático');
     }
 
     public function test_project_content_is_escaped(): void

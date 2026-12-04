@@ -535,13 +535,68 @@
                             <div
                                 class="relative mt-10"
                                 x-data="{
+                                    autoplay: true,
+                                    timer: null,
+                                    init() {
+                                        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                                            this.autoplay = false;
+                                            return;
+                                        }
+                                        this.play();
+                                        document.addEventListener('visibilitychange', () => {
+                                            document.hidden ? this.pause() : this.resume();
+                                        });
+                                    },
+                                    destroy() {
+                                        this.pause();
+                                    },
+                                    play() {
+                                        this.pause();
+                                        this.timer = setInterval(() => this.advance(), 5000);
+                                    },
+                                    pause() {
+                                        if (this.timer) {
+                                            clearInterval(this.timer);
+                                            this.timer = null;
+                                        }
+                                    },
+                                    resume() {
+                                        if (this.autoplay && !this.timer) {
+                                            this.play();
+                                        }
+                                    },
+                                    toggle() {
+                                        this.autoplay = !this.autoplay;
+                                        this.autoplay ? this.resume() : this.pause();
+                                    },
+                                    advance() {
+                                        const track = this.$refs.track || document.querySelector('[data-project-track]');
+                                        const card = track?.querySelector('[data-project-card]');
+                                        const max = track ? track.scrollWidth - track.clientWidth : 0;
+                                        if (!track || max <= 0) {
+                                            return;
+                                        }
+                                        const step = card ? card.getBoundingClientRect().width + 24 : track.clientWidth * 0.85;
+                                        if (track.scrollLeft >= max - 8) {
+                                            track.scrollTo({ left: 0, behavior: 'smooth' });
+                                        } else {
+                                            track.scrollBy({ left: step, behavior: 'smooth' });
+                                        }
+                                    },
                                     move(direction) {
-                                        const track = $refs.track;
-                                        const card = track.querySelector('[data-project-card]');
+                                        const track = this.$refs.track || document.querySelector('[data-project-track]');
+                                        const card = track?.querySelector('[data-project-card]');
+                                        if (!track) {
+                                            return;
+                                        }
                                         const step = card ? card.getBoundingClientRect().width + 24 : track.clientWidth * 0.85;
                                         track.scrollBy({ left: direction * step, behavior: 'smooth' });
                                     }
                                 }"
+                                @mouseenter="pause()"
+                                @mouseleave="resume()"
+                                @focusin="pause()"
+                                @focusout="resume()"
                             >
                                 @if ($projects->count() > 1)
                                     <div class="mb-4 flex justify-end gap-2">
@@ -561,11 +616,21 @@
                                         >
                                             <x-ui.icon name="arrow-right" :size="18" />
                                         </button>
+                                        <button
+                                            type="button"
+                                            @click="toggle()"
+                                            :aria-label="autoplay ? 'Pausar el desplazamiento automático' : 'Reanudar el desplazamiento automático'"
+                                            class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:border-accent-600 hover:text-accent-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600"
+                                        >
+                                            <x-ui.icon name="pause" x-show="autoplay" :size="18" />
+                                            <x-ui.icon name="play" x-show="!autoplay" :size="18" />
+                                        </button>
                                     </div>
                                 @endif
 
                                 <ul
                                     x-ref="track"
+                                    data-project-track
                                     tabindex="0"
                                     aria-label="Carrusel de proyectos"
                                     class="flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pb-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-600 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"

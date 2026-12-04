@@ -63,6 +63,14 @@
             <path d="m9 11 2 2 4-4" />
             @break
 
+        @case('play')
+            <path d="m8 5 11 7-11 7V5Z" />
+            @break
+
+        @case('pause')
+            <path d="M9 5v14M15 5v14" />
+            @break
+
         @case('code')
             <path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14" />
             @break

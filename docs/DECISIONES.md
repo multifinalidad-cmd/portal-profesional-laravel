@@ -24,7 +24,7 @@
 
 - `config/site.php` conserva únicamente valores de respaldo de la identidad. La fuente de verdad es `site_settings`, administrable desde Filament.
 - **No se publican datos profesionales inventados.** El sitio se identifica como placeholder y permanece en `noindex, nofollow` mientras `indexable` esté desactivado.
-- Diseño Clean Design de la matriz: blanco, gris claro, azul pizarra y acento configurable; tarjetas discretas, sin animaciones excesivas ni sliders pesados. El portafolio del inicio usa desplazamiento horizontal nativo con `scroll-snap`, botones y transiciones suaves, sin autoplay.
+- Diseño Clean Design de la matriz: blanco, gris claro, azul pizarra y acento configurable; tarjetas discretas, sin animaciones excesivas ni sliders pesados. El portafolio del inicio usa desplazamiento horizontal nativo con `scroll-snap`, botones, autoplay de 5 segundos y transiciones suaves.
 - **Tipografía Nunito**: autoalojada en el portal con `@fontsource-variable/nunito` (variable, vía Vite, sin CDN externa). El panel de Filament la carga con `->font('Nunito')` mediante Bunny Fonts.
 - El componente de iconos propio se movió a `resources/views/components/ui/icon.blade.php` (`x-ui.icon`) porque Filament registra `x-icon` mediante Blade Icons y producía un error 500.
 
@@ -113,6 +113,7 @@
 - El contenido inicial no incluye `problem`, `solution`, `scope`, `results` ni `technologies`: no hay información verificada. Los campos quedan opcionales y la vista los omite si están vacíos.
 - La descripción y el resumen se toman del sitio público revisado; no se atribuyen tecnologías, clientes, métricas ni resultados. `client_name` solo se muestra con `client_permission = true`.
 - El inicio muestra hasta ocho proyectos publicados en un carrusel horizontal; los tres marcados como destacados alimentan el JSON-LD y el resto se puede recorrer con los botones o el desplazamiento nativo. El listado completo sigue en `/proyectos`.
+- El carrusel avanza cada 5 segundos y vuelve al inicio al llegar al final. Se pausa al pasar el cursor, al enfocar un control o al ocultarse la pestaña; incluye un botón de pausa/reanudar y no se inicia si el sistema pide movimiento reducido (`prefers-reduced-motion`).
 - El JSON-LD usa `CreativeWork` (no `SoftwareApplication`) para no afirmar que el proyecto es una aplicación ni describir tecnologías no verificadas.
 - La paginación usa una vista propia en `resources/views/vendor/pagination/tailwind.blade.php` con el diseño del sitio y atributos ARIA válidos (los `span` deshabilitados ya no llevan `aria-label` sin rol).
 
