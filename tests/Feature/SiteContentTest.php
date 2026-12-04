@@ -104,6 +104,32 @@ class SiteContentTest extends TestCase
             ->assertDontSee('<script>alert(1)</script>', false);
     }
 
+    public function test_benefits_render_their_configured_icons(): void
+    {
+        HomeBlock::query()->create([
+            'section' => 'benefits',
+            'title' => 'Trato directo',
+            'description' => 'Descripción del beneficio.',
+            'icon' => 'chat',
+            'sort_order' => 1,
+            'is_visible' => true,
+        ]);
+
+        HomeBlock::query()->create([
+            'section' => 'benefits',
+            'title' => 'Seguridad',
+            'description' => 'Descripción del beneficio.',
+            'icon' => 'shield',
+            'sort_order' => 2,
+            'is_visible' => true,
+        ]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('data-icon="chat"', false)
+            ->assertSee('data-icon="shield"', false);
+    }
+
     public function test_home_blocks_respect_their_visibility(): void
     {
         HomeBlock::query()->create([

@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Enums\ProjectStatus;
-use App\Models\Media;
 use App\Models\Project;
 use App\Models\ProjectCategory;
 use App\Support\MediaService;
@@ -129,6 +128,35 @@ class ProjectTest extends TestCase
             ->assertOk()
             ->assertSee('Proyecto destacado')
             ->assertSee('Ver todos los proyectos');
+    }
+
+    public function test_home_carousel_lists_published_projects(): void
+    {
+        $this->project([
+            'title' => 'Proyecto destacado',
+            'slug' => 'proyecto-destacado',
+            'is_featured' => true,
+        ]);
+        $this->project([
+            'title' => 'Segundo proyecto',
+            'slug' => 'segundo-proyecto',
+        ]);
+        $this->project([
+            'title' => 'Tercer proyecto',
+            'slug' => 'tercer-proyecto',
+        ]);
+        $this->project([
+            'title' => 'Proyecto en borrador',
+            'slug' => 'proyecto-en-borrador',
+            'status' => ProjectStatus::Draft,
+        ]);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Proyecto destacado')
+            ->assertSee('Segundo proyecto')
+            ->assertSee('Tercer proyecto')
+            ->assertDontSee('Proyecto en borrador');
     }
 
     public function test_project_content_is_escaped(): void

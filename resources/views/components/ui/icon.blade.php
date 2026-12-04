@@ -42,6 +42,27 @@
             <path d="m5 12 4 4L19 6" />
             @break
 
+        @case('chat')
+            <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+            <path d="M8 10h8M8 14h5" />
+            @break
+
+        @case('layout')
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <path d="M3 9h18M9 21V9" />
+            @break
+
+        @case('route')
+            <circle cx="6" cy="19" r="2" />
+            <circle cx="18" cy="5" r="2" />
+            <path d="M8 19h6a4 4 0 0 0 0-8H10a4 4 0 0 1 0-8h4" />
+            @break
+
+        @case('shield')
+            <path d="M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10Z" />
+            <path d="m9 11 2 2 4-4" />
+            @break
+
         @case('code')
             <path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14" />
             @break

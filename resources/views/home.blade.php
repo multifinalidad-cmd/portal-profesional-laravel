@@ -317,7 +317,7 @@
                 @endphp
 
                 @if ($benefits->isNotEmpty())
-                    <section class="border-b border-slate-200 bg-white" aria-labelledby="beneficios-title">
+                    <section class="border-b border-slate-200 bg-gradient-to-b from-white to-slate-50" aria-labelledby="beneficios-title">
                         <div class="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8">
                             <div class="max-w-2xl">
                                 <p class="text-xs font-semibold uppercase tracking-wider text-accent-700">Ventajas</p>
@@ -331,13 +331,17 @@
 
                             <ul class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                                 @foreach ($benefits as $benefit)
-                                    <li class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                                        <span class="grid h-10 w-10 place-items-center rounded-xl bg-accent-50 text-accent-700">
-                                            <x-ui.icon name="check" :size="20" />
+                                    @php
+                                        $icon = $benefit->iconName();
+                                    @endphp
+                                    <li class="group relative overflow-hidden rounded-2xl border border-accent-100 bg-gradient-to-br from-accent-50 via-white to-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-accent-200 hover:shadow-lg">
+                                        <div class="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-accent-100/70 blur-2xl" aria-hidden="true"></div>
+                                        <span data-icon="{{ $icon }}" class="relative grid h-12 w-12 place-items-center rounded-xl bg-accent-600 text-white shadow-md ring-4 ring-accent-100/70">
+                                            <x-ui.icon :name="$icon" :size="22" />
                                         </span>
-                                        <h3 class="mt-4 text-base font-semibold text-slate-900">{{ $benefit->title }}</h3>
+                                        <h3 class="relative mt-5 text-base font-semibold text-slate-900">{{ $benefit->title }}</h3>
                                         @if ($benefit->description)
-                                            <p class="mt-2 text-sm leading-relaxed text-slate-600">{{ $benefit->description }}</p>
+                                            <p class="relative mt-2 text-sm leading-relaxed text-slate-600">{{ $benefit->description }}</p>
                                         @endif
                                     </li>
                                 @endforeach
@@ -506,7 +510,7 @@
 
             @case('projects')
                 @php
-                    $projects = $featuredProjects ?? collect();
+                    $projects = $homeProjects ?? collect();
                 @endphp
 
                 @if ($projects->isNotEmpty())
@@ -528,38 +532,76 @@
                                 </a>
                             </div>
 
-                            <ul class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                                @foreach ($projects as $project)
-                                    <li class="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:border-slate-300 hover:shadow-md">
-                                        <a href="{{ $project->url() }}" class="block bg-slate-100" aria-label="Ver el proyecto {{ $project->title }}">
-                                            @if ($project->image)
-                                                <img
-                                                    src="{{ $project->image->url(640) }}"
-                                                    alt=""
-                                                    width="{{ $project->image->width }}"
-                                                    height="{{ $project->image->height }}"
-                                                    loading="lazy"
-                                                    decoding="async"
-                                                    class="aspect-[16/10] w-full object-cover transition duration-300 group-hover:scale-[1.02]"
-                                                >
-                                            @else
-                                                <div class="grid aspect-[16/10] place-items-center text-slate-400">
-                                                    <x-ui.icon name="globe" :size="30" />
-                                                </div>
-                                            @endif
-                                        </a>
-                                        <div class="p-5">
-                                            @if ($project->category)
-                                                <p class="text-[11px] font-semibold uppercase tracking-wider text-accent-700">{{ $project->category->name }}</p>
-                                            @endif
-                                            <h3 class="mt-2 text-base font-semibold text-slate-900">
-                                                <a href="{{ $project->url() }}" class="transition hover:text-accent-700">{{ $project->title }}</a>
-                                            </h3>
-                                            <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600">{{ $project->summary }}</p>
-                                        </div>
-                                    </li>
-                                @endforeach
-                            </ul>
+                            <div
+                                class="relative mt-10"
+                                x-data="{
+                                    move(direction) {
+                                        const track = $refs.track;
+                                        const card = track.querySelector('[data-project-card]');
+                                        const step = card ? card.getBoundingClientRect().width + 24 : track.clientWidth * 0.85;
+                                        track.scrollBy({ left: direction * step, behavior: 'smooth' });
+                                    }
+                                }"
+                            >
+                                @if ($projects->count() > 1)
+                                    <div class="mb-4 flex justify-end gap-2">
+                                        <button
+                                            type="button"
+                                            @click="move(-1)"
+                                            aria-label="Ver proyectos anteriores"
+                                            class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:border-accent-600 hover:text-accent-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600"
+                                        >
+                                            <x-ui.icon name="arrow-left" :size="18" />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            @click="move(1)"
+                                            aria-label="Ver proyectos siguientes"
+                                            class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:border-accent-600 hover:text-accent-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600"
+                                        >
+                                            <x-ui.icon name="arrow-right" :size="18" />
+                                        </button>
+                                    </div>
+                                @endif
+
+                                <ul
+                                    x-ref="track"
+                                    tabindex="0"
+                                    aria-label="Carrusel de proyectos"
+                                    class="flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pb-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-600 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                                >
+                                    @foreach ($projects as $project)
+                                        <li data-project-card class="group w-[82vw] max-w-sm shrink-0 snap-start overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-lg sm:w-[360px] lg:w-[380px]">
+                                            <a href="{{ $project->url() }}" class="block overflow-hidden bg-slate-100" aria-label="Ver el proyecto {{ $project->title }}">
+                                                @if ($project->image)
+                                                    <img
+                                                        src="{{ $project->image->url(640) }}"
+                                                        alt=""
+                                                        width="{{ $project->image->width }}"
+                                                        height="{{ $project->image->height }}"
+                                                        loading="lazy"
+                                                        decoding="async"
+                                                        class="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-105"
+                                                    >
+                                                @else
+                                                    <div class="grid aspect-[16/10] place-items-center text-slate-400">
+                                                        <x-ui.icon name="globe" :size="30" />
+                                                    </div>
+                                                @endif
+                                            </a>
+                                            <div class="p-5">
+                                                @if ($project->category)
+                                                    <p class="text-[11px] font-semibold uppercase tracking-wider text-accent-700">{{ $project->category->name }}</p>
+                                                @endif
+                                                <h3 class="mt-2 text-base font-semibold text-slate-900">
+                                                    <a href="{{ $project->url() }}" class="transition hover:text-accent-700">{{ $project->title }}</a>
+                                                </h3>
+                                                <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600">{{ $project->summary }}</p>
+                                            </div>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
                         </div>
                     </section>
                 @endif

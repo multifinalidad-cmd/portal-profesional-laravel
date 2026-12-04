@@ -22,6 +22,15 @@ class PageController extends Controller
             ->limit(3)
             ->get();
 
+        $homeProjects = Project::query()
+            ->published()
+            ->with(['category', 'image'])
+            ->orderByDesc('is_featured')
+            ->orderBy('sort_order')
+            ->orderByDesc('published_at')
+            ->limit(8)
+            ->get();
+
         $featuredServices = Service::query()
             ->published()
             ->where('is_featured', true)
@@ -33,6 +42,7 @@ class PageController extends Controller
 
         return view('home', [
             'featuredProjects' => $featuredProjects,
+            'homeProjects' => $homeProjects,
             'featuredServices' => $featuredServices,
         ]);
     }

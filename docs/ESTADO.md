@@ -77,10 +77,11 @@ El portafolio `/proyectos` y su detalle están implementados con 10 proyectos re
 ### Bloques de contenido del inicio
 
 - Tres secciones nuevas, editables y reordenables: `benefits` (“Diseño y desarrollo web con trato directo”), `process` (“Cómo desarrollamos tu proyecto web”) y `faq` (“Preguntas frecuentes sobre diseño y desarrollo web”).
-- Cada elemento vive en `home_blocks` (sección, título, descripción, orden y visibilidad) con recurso propio **Bloques del inicio** en el CMS, filtro por sección y orden por arrastre.
+- Cada elemento vive en `home_blocks` (sección, título, descripción, icono, orden y visibilidad) con recurso propio **Bloques del inicio** en el CMS, filtro por sección y orden por arrastre.
+- Las ventajas permiten elegir un icono distinto por tarjeta desde el CMS (conversación, código, estructura, etapas, seguridad, etc.). Las tarjetas usan fondo degradado del color de acento, borde e icono sólido para separarse del fondo de la sección.
 - Una sección sin bloques visibles no se renderiza; si se desactiva en **Secciones del inicio**, tampoco aparecen sus bloques.
 - El acordeón de preguntas usa `<details>` nativo, sin JavaScript adicional, y el texto se escapa como el resto del CMS.
-- Contenido inicial sembrado como borrador editable: 5 ventajas, 5 etapas y 6 preguntas. No incluye métricas, clientes ni testimonios.
+- Contenido inicial sembrado como borrador editable: 5 ventajas (con iconos propios), 5 etapas y 6 preguntas. No incluye métricas, clientes ni testimonios.
 - Títulos y subtítulos de cada sección se cambian en **Secciones del inicio**; los elementos, en **Bloques del inicio**. Nada requiere tocar código.
 
 ### Cotizador
@@ -97,7 +98,7 @@ El portafolio `/proyectos` y su detalle están implementados con 10 proyectos re
 - Listado público en `/proyectos` con filtro por categoría (`?categoria=slug`), paginación de 9 elementos y estado vacío explícito.
 - Detalle en `/proyectos/{slug}` con captura, categoría, resumen, descripción tomada del sitio, ficha rápida, enlace externo y proyectos relacionados.
 - Los proyectos solo se publican cuando `status = published` y `published_at` no es futuro; los borradores devuelven 404.
-- El inicio muestra hasta tres proyectos destacados (`is_featured`) y enlaza al portafolio completo.
+- El inicio muestra hasta ocho proyectos publicados en un carrusel horizontal con desplazamiento suave, botones anterior/siguiente y ajuste por tarjeta. Los tres primeros destacados alimentan el JSON-LD; el resto queda disponible al desplazar y en el portafolio completo.
 - Categorías y proyectos editables en **Contenido → Categorías de proyectos** y **Contenido → Proyectos**: título, slug, categoría, resumen, descripción, captura desde multimedia, sitio web, estado, fecha, destacado, orden, cliente con permiso explícito y SEO.
 - `problem`, `solution`, `scope`, `results` y `technologies` son opcionales y quedan vacíos: no hay información verificada para completarlos.
 - Contenido inicial sembrado con 10 sitios revisados y activos: Hotel Malibú, Festy, CODECTI Córdoba, VisitsSucre, CODECTI Sucre, Jahir Pérez, Congresos Edutlán, ANEICCUS, Bachué y Festival Porro Jazz. Las descripciones se tomaron del propio sitio; no se afirman tecnologías, clientes, métricas ni resultados.
@@ -163,7 +164,7 @@ El portafolio `/proyectos` y su detalle están implementados con 10 proyectos re
 - Lighthouse sobre `/servicios`, el detalle de servicio y el filtro por categoría: **Accesibilidad 100, Buenas prácticas 100, SEO 100**.
 - Panel de administración: **Accesibilidad 100** tras ajustar el tono 600 del color primario para contraste AA.
 - `noindex, nofollow` global mientras `indexable` esté desactivado; `noindex, follow` en el perfil no publicado.
-- Pruebas automatizadas: **79 pruebas, 311 aserciones, todas pasando**.
+- Pruebas automatizadas: **81 pruebas, 319 aserciones, todas pasando**.
 
 ## Pruebas ejecutadas
 
@@ -171,7 +172,7 @@ El portafolio `/proyectos` y su detalle están implementados con 10 proyectos re
 php artisan test
 ```
 
-Resultado real: `Tests: 79 passed (311 assertions)`.
+Resultado real: `Tests: 81 passed (319 assertions)`.
 
 Cobertura actual:
 
@@ -180,9 +181,9 @@ Cobertura actual:
 - Apertura de recursos del CMS por editores y restricción de configuración a administradores.
 - Guardado de identidad desde Livewire y persistencia en `site_settings`.
 - Inicio y perfil alimentados por el CMS, escape de XSS, visibilidad de secciones y cambio de `robots`.
-- Bloques del inicio: render por sección, visibilidad individual, ocultamiento de secciones sin bloques y escape de XSS en preguntas y respuestas.
+- Bloques del inicio: render por sección, visibilidad individual, icono configurable en ventajas, ocultamiento de secciones sin bloques y escape de XSS en preguntas y respuestas.
 - Cotizador: formulario público, validación, consentimiento, honeypot, almacenamiento, redirección de `/contacto` y gestión de estado/notas en el panel.
-- Proyectos: listado público solo de publicados, detalle, 404 de borradores, filtro por categoría, destacados en el inicio, escape de XSS, datos estructurados y bloqueo de borrado de la captura en uso.
+- Proyectos: listado público solo de publicados, detalle, 404 de borradores, filtro por categoría, carrusel horizontal de publicados en el inicio, exclusión de borradores en el carrusel, escape de XSS, datos estructurados y bloqueo de borrado de la captura en uso.
 - Servicios: listado público solo de publicados, detalle con beneficios y alcance, 404 de borradores, filtro por categoría, destacados en el inicio, escape de XSS, `Service` en JSON-LD y bloqueo de borrado de la imagen en uso.
 - Páginas dinámicas: publicación condicionada, 404 de borradores y fechas futuras, render de bloques en orden, bloques ocultos, bloques de columnas, FAQ y galería, escape de XSS, descarte de CTA inseguros, slugs reservados, ausencia de colisiones con rutas existentes, creación de bloques desde Livewire y bloqueo de borrado de la imagen en uso.
 - AdSense: apagado por defecto, carga condicional del script y publicación de `ads.txt` solo con configuración válida.

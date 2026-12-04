@@ -3,11 +3,13 @@
 namespace App\Filament\Resources\HomeBlocks\Schemas;
 
 use App\Enums\HomeBlockSection;
+use App\Models\HomeBlock;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 
 class HomeBlockForm
@@ -34,6 +36,13 @@ class HomeBlockForm
                             ->maxLength(1000)
                             ->columnSpanFull()
                             ->helperText('Para las preguntas frecuentes, este texto es la respuesta.'),
+                        Select::make('icon')
+                            ->label('Icono de la tarjeta')
+                            ->options(HomeBlock::ICON_OPTIONS)
+                            ->default('spark')
+                            ->native(false)
+                            ->visible(fn (Get $get): bool => $get('section') === HomeBlockSection::Benefits->value)
+                            ->helperText('Solo se usa en las ventajas del inicio. Cada tarjeta puede tener un icono distinto.'),
                         Toggle::make('is_visible')
                             ->label('Visible')
                             ->default(true),

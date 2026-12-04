@@ -24,7 +24,7 @@
 
 - `config/site.php` conserva únicamente valores de respaldo de la identidad. La fuente de verdad es `site_settings`, administrable desde Filament.
 - **No se publican datos profesionales inventados.** El sitio se identifica como placeholder y permanece en `noindex, nofollow` mientras `indexable` esté desactivado.
-- Diseño Clean Design de la matriz: blanco, gris claro, azul pizarra y acento configurable; tarjetas discretas, sin animaciones excesivas ni sliders.
+- Diseño Clean Design de la matriz: blanco, gris claro, azul pizarra y acento configurable; tarjetas discretas, sin animaciones excesivas ni sliders pesados. El portafolio del inicio usa desplazamiento horizontal nativo con `scroll-snap`, botones y transiciones suaves, sin autoplay.
 - **Tipografía Nunito**: autoalojada en el portal con `@fontsource-variable/nunito` (variable, vía Vite, sin CDN externa). El panel de Filament la carga con `->font('Nunito')` mediante Bunny Fonts.
 - El componente de iconos propio se movió a `resources/views/components/ui/icon.blade.php` (`x-ui.icon`) porque Filament registra `x-icon` mediante Blade Icons y producía un error 500.
 
@@ -67,6 +67,7 @@
 - El acordeón de preguntas usa `<details>/<summary>` nativo, sin JavaScript ni librerías nuevas; el estado abierto lo controla el navegador y el texto se escapa como el resto del CMS.
 - El contenido inicial de esos bloques es un **borrador editable** con afirmaciones verificables del servicio; no incluye métricas, clientes, testimonios ni resultados inventados.
 - El orden de las secciones se define en `home_sections.sort_order`; los bloques se ordenan dentro de su sección con `home_blocks.sort_order`.
+- Cada bloque guarda un `icon` de una lista cerrada (`HomeBlock::ICON_OPTIONS`). El CMS solo permite esos nombres y la vista los resuelve con `x-ui.icon`, sin SVG ni HTML arbitrario. Las ventajas usan iconos distintos para conversación, código, estructura, etapas y seguridad.
 - Las fechas se almacenan en UTC y se presentan en `America/Bogota` en las vistas.
 - La formación admite `started_on` nulo porque una hoja de vida suele indicar solo el año de grado; la vista muestra un único año cuando no hay fecha de inicio y el orden usa `COALESCE(ended_on, started_on)`.
 - Las certificaciones se ordenan por fecha de emisión y luego por orden manual; sin fecha quedan al final.
@@ -111,7 +112,7 @@
 - Las capturas se importan desde `database/seeders/assets/projects/` a `media` mediante un seeder idempotente; el sitio nunca enlaza archivos de `public/` directamente.
 - El contenido inicial no incluye `problem`, `solution`, `scope`, `results` ni `technologies`: no hay información verificada. Los campos quedan opcionales y la vista los omite si están vacíos.
 - La descripción y el resumen se toman del sitio público revisado; no se atribuyen tecnologías, clientes, métricas ni resultados. `client_name` solo se muestra con `client_permission = true`.
-- Los proyectos destacados (`is_featured`) se limitan a tres en el inicio; el resto se consulta en `/proyectos`.
+- El inicio muestra hasta ocho proyectos publicados en un carrusel horizontal; los tres marcados como destacados alimentan el JSON-LD y el resto se puede recorrer con los botones o el desplazamiento nativo. El listado completo sigue en `/proyectos`.
 - El JSON-LD usa `CreativeWork` (no `SoftwareApplication`) para no afirmar que el proyecto es una aplicación ni describir tecnologías no verificadas.
 - La paginación usa una vista propia en `resources/views/vendor/pagination/tailwind.blade.php` con el diseño del sitio y atributos ARIA válidos (los `span` deshabilitados ya no llevan `aria-label` sin rol).
 

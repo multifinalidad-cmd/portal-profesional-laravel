@@ -190,11 +190,12 @@ Bloques repetibles de las secciones del inicio (ventajas, etapas del proceso y p
 | `section` | string(30) | `benefits`, `process`, `faq` (enum `HomeBlockSection`) |
 | `title` | string(200) | Ventaja, nombre de etapa o pregunta |
 | `description` | text nullable | Detalle o respuesta |
+| `icon` | string(40) | Icono de la tarjeta; por defecto `spark`. Solo se usa en `benefits` |
 | `sort_order` | unsigned int | Orden dentro de la sección |
 | `is_visible` | boolean | |
 | `created_at`, `updated_at` | timestamp | UTC |
 
-Índice `(section, sort_order)`. La migración siembra contenido inicial editable; las secciones sin bloques visibles no se renderizan.
+Índice `(section, sort_order)`. `icon` se limita a las claves de `HomeBlock::ICON_OPTIONS` y se resuelve con `x-ui.icon`; no se guarda SVG. La migración siembra contenido inicial editable y asigna iconos a las cinco ventajas; las secciones sin bloques visibles no se renderizan.
 
 ### `quote_requests`
 
