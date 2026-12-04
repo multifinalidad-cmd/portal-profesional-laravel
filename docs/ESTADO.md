@@ -4,9 +4,9 @@
 
 ## Etapa actual
 
-**E0, E1 y E2 implementadas; E3 en curso con proyectos y servicios.** El portal público ya consume identidad, navegación, inicio, perfil, portafolio y catálogo de servicios desde el CMS; la biblioteca multimedia es reutilizable y el sitio sigue en modo placeholder cuando no existe contenido real verificado.
+**E0, E1 y E2 implementadas; E3 en curso con proyectos, servicios y páginas dinámicas.** El portal público ya consume identidad, navegación, inicio, perfil, portafolio, catálogo de servicios y páginas dinámicas desde el CMS; la biblioteca multimedia es reutilizable y el sitio sigue en modo placeholder cuando no existe contenido real verificado.
 
-El portafolio `/proyectos` y su detalle están implementados con 10 proyectos reales revisados. El catálogo `/servicios` y su detalle están implementados con 6 servicios y 3 categorías, editables desde el CMS. Páginas dinámicas, blog y notificación por correo siguen pendientes; `/blog` y `/contacto` mantienen su estado de "en preparación" o redirección y no publican datos ficticios.
+El portafolio `/proyectos` y su detalle están implementados con 10 proyectos reales revisados. El catálogo `/servicios` y su detalle están implementados con 6 servicios y 3 categorías, editables desde el CMS. El módulo de páginas dinámicas ya está operativo para crear contenido desde el CMS en rutas propias, con bloques de texto, listas, imágenes, columnas, destacados, llamadas a la acción, preguntas frecuentes y galerías. Blog y notificación por correo siguen pendientes; `/blog` y `/contacto` mantienen su estado de "en preparación" o redirección y no publican datos ficticios.
 
 ## Entorno verificado (E0)
 
@@ -115,11 +115,23 @@ El portafolio `/proyectos` y su detalle están implementados con 10 proyectos re
 - El botón principal de cada servicio lleva al cotizador. El enlace externo (`cta_url`) es opcional y solo se muestra si está configurado.
 - Los servicios sin imagen usan un encabezado compacto con icono y categoría; no se reservan bloques de imagen vacíos.
 
+### Páginas dinámicas
+
+- Páginas propias editables en **Contenido → Páginas**: título, slug, resumen, estado, fecha de publicación y SEO.
+- Los bloques de contenido se gestionan dentro de cada página en **Bloques de contenido** y se ordenan por arrastre.
+- Tipos de bloque disponibles: texto, lista, imagen, columnas, destacado, llamada a la acción, preguntas frecuentes y galería. El contenido se guarda como texto plano; no se permite HTML arbitrario desde el CMS.
+- Los bloques de imagen y las galerías usan la biblioteca multimedia y su borrado queda bloqueado mientras estén en uso. Los bloques CTA solo renderizan el botón si el destino es una ruta interna (`/...`) o una URL HTTPS; se descartan destinos inseguros como `javascript:`. Las FAQ se renderizan con `details`/`summary` nativos, sin JavaScript adicional.
+- Las páginas se publican con `status = published` y `published_at` nulo o pasado. Los borradores y las fechas futuras devuelven 404.
+- La ruta pública usa el fallback de Laravel: solo resuelve URL que ninguna otra ruta reconoce. Así no puede tapar `/admin`, `/perfil`, `/servicios`, `/proyectos`, `/blog`, `/cotizar` ni `/media`.
+- Los slugs reservados (`admin`, `perfil`, `servicios`, `proyectos`, `blog`, `cotizar`, `contacto`, `media`, entre otros) se rechazan tanto en el formulario como en el modelo.
+- El detalle emite `WebPage` + `BreadcrumbList` en JSON-LD y respeta el `noindex` global mientras el sitio no sea indexable.
+- No se sembraron páginas legales ni textos de relleno: el módulo queda listo para que el contenido real se cree y publique desde el CMS.
+
 ### SEO y datos estructurados
 
 - Título, descripción, canonical, Open Graph, Twitter Card y `hreflang` `es-CO`/`x-default` en el layout público.
 - Copy por defecto orientado a intención de búsqueda real: “Diseño y desarrollo web a medida”, Laravel/Tailwind/Filament, accesibilidad y administración de contenido. No incluye métricas, clientes ni resultados inventados.
-- JSON-LD generado solo con datos del CMS: `ProfessionalService` + `WebSite` + `FAQPage` + `ItemList` de servicios y proyectos destacados en el inicio; `ContactPage` + `BreadcrumbList` en el cotizador; `Person` + `ProfilePage` en el perfil publicado; `CollectionPage` + `ItemList` + `BreadcrumbList` en los listados de proyectos y servicios; `WebPage` + `CreativeWork` + `BreadcrumbList` en el detalle de proyecto y `WebPage` + `Service` + `BreadcrumbList` en el detalle de servicio.
+- JSON-LD generado solo con datos del CMS: `ProfessionalService` + `WebSite` + `FAQPage` + `ItemList` de servicios y proyectos destacados en el inicio; `ContactPage` + `BreadcrumbList` en el cotizador; `Person` + `ProfilePage` en el perfil publicado; `CollectionPage` + `ItemList` + `BreadcrumbList` en los listados de proyectos y servicios; `WebPage` + `CreativeWork` + `BreadcrumbList` en el detalle de proyecto, `WebPage` + `Service` + `BreadcrumbList` en el detalle de servicio y `WebPage` + `BreadcrumbList` en las páginas dinámicas.
 - El FAQPage se emite únicamente cuando la sección FAQ está visible y tiene preguntas con respuesta.
 - `noindex, nofollow` global mientras `indexable` esté desactivado; el perfil no publicado usa `noindex, follow`. La optimización está lista, pero la indexación sigue apagada hasta revisar el contenido real.
 - Lighthouse del inicio, `/cotizar`, `/proyectos`, `/servicios` y sus detalles: **Accesibilidad 100, Buenas prácticas 100, SEO 100**.
@@ -151,7 +163,7 @@ El portafolio `/proyectos` y su detalle están implementados con 10 proyectos re
 - Lighthouse sobre `/servicios`, el detalle de servicio y el filtro por categoría: **Accesibilidad 100, Buenas prácticas 100, SEO 100**.
 - Panel de administración: **Accesibilidad 100** tras ajustar el tono 600 del color primario para contraste AA.
 - `noindex, nofollow` global mientras `indexable` esté desactivado; `noindex, follow` en el perfil no publicado.
-- Pruebas automatizadas: **69 pruebas, 252 aserciones, todas pasando**.
+- Pruebas automatizadas: **79 pruebas, 311 aserciones, todas pasando**.
 
 ## Pruebas ejecutadas
 
@@ -159,7 +171,7 @@ El portafolio `/proyectos` y su detalle están implementados con 10 proyectos re
 php artisan test
 ```
 
-Resultado real: `Tests: 69 passed (252 assertions)`.
+Resultado real: `Tests: 79 passed (311 assertions)`.
 
 Cobertura actual:
 
@@ -172,6 +184,7 @@ Cobertura actual:
 - Cotizador: formulario público, validación, consentimiento, honeypot, almacenamiento, redirección de `/contacto` y gestión de estado/notas en el panel.
 - Proyectos: listado público solo de publicados, detalle, 404 de borradores, filtro por categoría, destacados en el inicio, escape de XSS, datos estructurados y bloqueo de borrado de la captura en uso.
 - Servicios: listado público solo de publicados, detalle con beneficios y alcance, 404 de borradores, filtro por categoría, destacados en el inicio, escape de XSS, `Service` en JSON-LD y bloqueo de borrado de la imagen en uso.
+- Páginas dinámicas: publicación condicionada, 404 de borradores y fechas futuras, render de bloques en orden, bloques ocultos, bloques de columnas, FAQ y galería, escape de XSS, descarte de CTA inseguros, slugs reservados, ausencia de colisiones con rutas existentes, creación de bloques desde Livewire y bloqueo de borrado de la imagen en uso.
 - AdSense: apagado por defecto, carga condicional del script y publicación de `ads.txt` solo con configuración válida.
 - SEO: datos estructurados de inicio, cotizador y perfil publicado; canonical del cotizador.
 - Validación de MIME/tamaño, variantes WebP, cabeceras de imágenes y PDFs, acceso a multimedia privada y bloqueo de borrado en uso.
@@ -192,11 +205,12 @@ Cobertura actual:
 - **CSP** aún no se aplica: debe diseñarse con las integraciones permitidas (Filament, analítica y AdSense futuro) para no romper el panel.
 - El correo usa `MAIL_MAILER=log`; no hay SMTP configurado.
 - El módulo de blog no existe aún; el inicio oculta su sección hasta que E4 lo implemente.
+- Las páginas dinámicas están operativas, pero no tienen contenido público: falta redactar y publicar las páginas reales (por ejemplo, avisos legales) desde el CMS.
 - Las capturas del portafolio son imágenes estáticas tomadas el 2026-12-03; si un sitio cambia, la captura debe reemplazarse desde **Proyectos**.
 
 ## Próximos pasos (no iniciados)
 
-1. E3: páginas dinámicas y notificación por correo de las cotizaciones (requiere SMTP y decisión sobre destinatarios).
+1. E3: notificación por correo de las cotizaciones (requiere SMTP y decisión sobre destinatarios).
 2. E4: blog, SEO completo, `robots.txt`, sitemap y redirecciones.
 3. Crear política de privacidad y definir consentimiento de cookies antes de activar AdSense.
 4. Validar el flujo MFA en navegador y reactivar su obligatoriedad antes de producción.

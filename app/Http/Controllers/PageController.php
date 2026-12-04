@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Page;
 use App\Models\Profile;
 use App\Models\Project;
 use App\Models\Service;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
 
 class PageController extends Controller
 {
@@ -60,6 +62,33 @@ class PageController extends Controller
             description: 'Artículos originales sobre ingeniería, desarrollo web, rendimiento y buenas prácticas.',
             stage: 'E4',
         );
+    }
+
+    /**
+     * Las páginas dinámicas se resuelven con la ruta fallback de Laravel: solo
+     * llegan aquí las URL que ninguna otra ruta reconoce, así que nunca pueden
+     * tapar el panel ni las secciones públicas existentes.
+     */
+    public function show(Request $request): View
+    {
+        $slug = trim($request->path(), '/');
+
+        abort_if($slug === '' || str_contains($slug, '/'), 404);
+
+        $page = Page::query()
+            ->published()
+            ->where('slug', $slug)
+            ->first();
+
+        abort_if($page === null, 404);
+
+        $page->load([
+            'blocks' => fn ($query) => $query
+                ->where('is_visible', true)
+                ->with('media'),
+        ]);
+
+        return view('pages.show', ['page' => $page]);
     }
 
     private function placeholder(string $title, string $description, string $stage): View

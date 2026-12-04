@@ -47,7 +47,7 @@
 - `App\Http\Controllers\MediaController` sirve originales y variantes por UUID. Esto permite controlar autorización de archivos privados, cabeceras y borrado sin exponer el almacenamiento.
 - Validación con `fileinfo` sobre el MIME real, no por extensión. Se rechazan SVG y archivos ejecutables camuflados.
 - Variantes WebP 320/640/960 generadas con GD al subir. Si GD/WebP no está disponible, se conserva el original y la vista usa la ruta compatible.
-- Los archivos en uso por `site_settings`, `profiles`, `projects` o `services` **no se pueden eliminar**; el modelo lanza `ValidationException` y el CMS muestra el error.
+- Los archivos en uso por `site_settings`, `profiles`, `projects`, `services` o `page_blocks` **no se pueden eliminar**; el modelo lanza `ValidationException` y el CMS muestra el error.
 - Los PDFs se sirven como `attachment` y con `X-Robots-Tag: noindex, nofollow`. Las imágenes usan caché inmutable de un año.
 - El logotipo de G.A. WEB LAB se importó a la biblioteca (PNG con márgenes recortados) y se asignó a los fondos claro y oscuro.
 
@@ -92,6 +92,16 @@
 - El JSON-LD del detalle usa `Service` con `provider` de la marca; no incluye precios ni valoraciones. El listado usa `CollectionPage` + `ItemList` + `BreadcrumbList`.
 - La sección `services` del inicio solo se renderiza si hay servicios destacados visibles; el título y el subtítulo se editan en **Secciones del inicio**.
 
+### Páginas dinámicas
+
+- `pages` y `page_blocks` permiten crear páginas propias sin duplicar vistas ni lógica de publicación. La ruta pública se resuelve con `Route::fallback` después de todas las demás: una página nunca puede sustituir `/admin`, las secciones públicas ni `/media`.
+- Los slugs reservados se validan en el formulario y en el modelo (`Page::isReservedSlug`). El modelo normaliza el slug con `Str::slug` y lanza `ValidationException` si coincide con una ruta del sistema.
+- Los bloques se limitan a tipos controlados por el enum `PageBlockType` (texto, lista, imagen, columnas, destacado, CTA, FAQ y galería). El contenido es texto plano con `white-space: pre-line`; no se interpreta HTML ni se añade un editor WYSIWYG que amplíe la superficie de XSS. Las FAQ usan `details`/`summary` nativos y la galería reutiliza la biblioteca multimedia.
+- Las imágenes de los bloques usan `media_id` y las galerías guardan una lista de IDs en `settings.media_ids`; ambos casos bloquean el borrado del archivo mientras estén en uso.
+- Las CTA se validan en el panel y se vuelven a filtrar en la vista: solo se renderiza una ruta interna que empiece por `/` o una URL `https://`. Cualquier otro esquema se descarta.
+- El scope `published()` y las reglas de fecha son equivalentes a proyectos y servicios. Los borradores no aparecen ni se pueden solicitar por URL.
+- No se sembraron páginas legales ni textos de ejemplo: publicar contenido jurídico o institucional sin revisión sería inventar información.
+
 ### Proyectos (portafolio)
 
 - `project_categories` y `projects` son tablas propias, no un JSON dentro de otra entidad. Así se filtran, ordenan y publican por estado sin duplicar lógica.
@@ -110,7 +120,7 @@
 - AdSense se configura **por entorno** (`ADSENSE_ENABLED`, `ADSENSE_CLIENT`, `ADSENSE_AUTO_ADS`) y no desde el CMS: el ID de editor es infraestructura y no debe quedar en la base de datos editable.
 - Desactivado por defecto. El script y la meta de verificación solo se inyectan con `ADSENSE_ENABLED=true` y un ID válido; `/ads.txt` responde `404` mientras esté apagado.
 - No se publican bloques de anuncios hasta tener contenido real, aprobación de Google, política de privacidad/consentimiento y CSP revisada.
-- Los datos estructurados se construyen solo con contenido del CMS: `ProfessionalService` + `WebSite` + `FAQPage` en el inicio, `ContactPage` + `BreadcrumbList` en el cotizador y `Person` + `ProfilePage` en el perfil publicado. El `FAQPage` se omite si no hay preguntas con respuesta.
+- Los datos estructurados se construyen solo con contenido del CMS: `ProfessionalService` + `WebSite` + `FAQPage` en el inicio, `ContactPage` + `BreadcrumbList` en el cotizador, `Person` + `ProfilePage` en el perfil publicado y `WebPage` + `BreadcrumbList` en las páginas dinámicas. El `FAQPage` se omite si no hay preguntas con respuesta.
 - La indexación permanece desactivada (`indexable = false`) hasta revisar el contenido real; los metadatos, canonical, `hreflang` y JSON-LD quedan listos para ese momento.
 
 ## Git y despliegue

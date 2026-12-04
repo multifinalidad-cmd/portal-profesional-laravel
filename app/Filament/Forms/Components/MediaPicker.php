@@ -17,9 +17,16 @@ class MediaPicker extends FileUpload
 {
     protected string $mediaKind = 'image';
 
+    protected bool $storesMultiple = false;
+
     public static function imagePicker(string $name): static
     {
         return static::make($name)->kind('image');
+    }
+
+    public static function galleryPicker(string $name): static
+    {
+        return static::make($name)->kind('image')->storesMultiple();
     }
 
     public static function documentPicker(string $name): static
@@ -45,6 +52,17 @@ class MediaPicker extends FileUpload
         return $this;
     }
 
+    public function storesMultiple(bool $condition = true): static
+    {
+        $this->storesMultiple = $condition;
+
+        if ($condition) {
+            $this->multiple(true)->maxFiles(8);
+        }
+
+        return $this;
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -57,13 +75,30 @@ class MediaPicker extends FileUpload
             ->fetchFileInformation(false)
             ->openable(false)
             ->downloadable(false)
-            ->dehydrateStateUsing(function (mixed $state): ?int {
-                $id = is_array($state) ? Arr::first($state) : $state;
+            ->dehydrateStateUsing(function (mixed $state): array|int|null {
+                $ids = is_array($state) ? $state : (filled($state) ? [$state] : []);
+                $ids = array_values(array_filter(
+                    array_map(fn (mixed $id): int => is_numeric($id) ? (int) $id : 0, $ids),
+                    fn (int $id): bool => $id > 0,
+                ));
 
-                return filled($id) && is_numeric($id) ? (int) $id : null;
+                if ($this->storesMultiple) {
+                    return $ids;
+                }
+
+                return $ids[0] ?? null;
             })
             ->formatStateUsing(function (mixed $state): array {
-                $id = is_array($state) ? Arr::first($state) : $state;
+                $ids = is_array($state) ? $state : (filled($state) ? [$state] : []);
+
+                if ($this->storesMultiple) {
+                    return array_values(array_filter(
+                        array_map(fn (mixed $id): string => (string) $id, $ids),
+                        fn (string $id): bool => $id !== '',
+                    ));
+                }
+
+                $id = Arr::first($ids);
 
                 return filled($id) ? [(string) $id] : [];
             })

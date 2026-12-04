@@ -303,9 +303,49 @@ Catálogo de servicios publicados.
 
 Índices `(status, published_at)` y `(is_featured, sort_order)`. El scope `published()` exige estado publicado y fecha nula o pasada. Los borradores no aparecen en el catálogo, el inicio ni el detalle.
 
+## Implementado en E3 (páginas dinámicas)
+
+### `pages`
+
+Páginas de contenido propias, editables desde el CMS.
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `id` | bigint unsigned, PK | |
+| `title` | string(180) | |
+| `slug` | string(200), único | Ruta pública de un solo segmento; se normaliza con `Str::slug` |
+| `summary` | string(300) nullable | Resumen y meta description de respaldo |
+| `status` | string(20) | Enum `PageStatus`: `draft`, `published` |
+| `published_at` | timestamp nullable | Si es futura, no se publica |
+| `seo_title` | string(200) nullable | |
+| `seo_description` | string(300) nullable | |
+| `created_by`, `updated_by` | FK `users`, nullable | `nullOnDelete` |
+| `created_at`, `updated_at` | timestamp | UTC |
+
+Índice `(status, published_at)`. Los slugs de rutas del sistema (`admin`, `perfil`, `servicios`, `proyectos`, `blog`, `cotizar`, `contacto`, `media`, etc.) se rechazan en el modelo. La ruta pública se resuelve con el fallback de Laravel, después de todas las rutas existentes.
+
+### `page_blocks`
+
+Bloques ordenados que componen una página dinámica.
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `id` | bigint unsigned, PK | |
+| `page_id` | FK `pages` | `cascadeOnDelete` |
+| `type` | string(20) | Enum `PageBlockType`: `text`, `list`, `image`, `columns`, `callout`, `cta`, `faq`, `gallery` |
+| `title` | string(200) nullable | Encabezado opcional |
+| `content` | text nullable | Texto plano; en `list` se interpreta una línea por elemento |
+| `media_id` | FK `media`, nullable | `nullOnDelete`; solo para bloques de imagen |
+| `settings` | json nullable | `cta`: `cta_label`, `cta_url`; `columns`: `left`, `right`; `faq`: `items` (pregunta/respuesta); `gallery`: `media_ids` |
+| `sort_order` | unsigned int | Orden dentro de la página |
+| `is_visible` | boolean | Los bloques ocultos no se renderizan |
+| `created_at`, `updated_at` | timestamp | UTC |
+
+Índice `(page_id, sort_order)`. El HTML no se interpreta: el contenido se escapa en la vista. Las CTA solo aceptan rutas internas (`/...`) o URL HTTPS; el filtro se aplica en el panel y otra vez al renderizar. En `list` cada línea no vacía es un elemento; `columns` usa `settings.left`/`settings.right`; `faq` guarda pares pregunta/respuesta y `gallery` conserva el orden de `media_ids`.
+
 ## Previsto para etapas posteriores (no implementado)
 
-Según `MATRIZ_MAESTRA.md`: `technologies` y pivotes, `posts`, `categories`, `tags`, `media_relations`, `pages`, `page_blocks`, `contact_messages`, `contact_notes`, `redirects`, `ad_slots`, `audit_logs`.
+Según `MATRIZ_MAESTRA.md`: `technologies` y pivotes, `posts`, `categories`, `tags`, `media_relations`, `contact_messages`, `contact_notes`, `redirects`, `ad_slots`, `audit_logs`.
 
 Reglas acordadas:
 

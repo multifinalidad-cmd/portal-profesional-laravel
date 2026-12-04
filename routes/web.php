@@ -38,3 +38,6 @@ Route::get('/ads.txt', function () {
 Route::get('/media/{media:uuid}/{variant?}', [MediaController::class, 'show'])
     ->where('variant', '[0-9]+')
     ->name('media.show');
+
+// Páginas dinámicas: se resuelven al final, cuando ninguna otra ruta responde.
+Route::fallback([PageController::class, 'show']);

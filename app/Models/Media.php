@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Enums\PageBlockType;
 use App\Support\MediaService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class Media extends Model
 {
@@ -82,7 +84,7 @@ class Media extends Model
 
         static::deleting(function (Media $media): void {
             if ($media->isInUse()) {
-                throw \Illuminate\Validation\ValidationException::withMessages([
+                throw ValidationException::withMessages([
                     'media' => 'No se puede eliminar un archivo que está siendo utilizado por el sitio o el perfil.',
                 ]);
             }
@@ -188,9 +190,23 @@ class Media extends Model
             return true;
         }
 
-        return Service::query()
+        if (Service::query()
             ->where('image_media_id', $this->getKey())
-            ->exists();
+            ->exists()) {
+            return true;
+        }
+
+        if (PageBlock::query()
+            ->where('media_id', $this->getKey())
+            ->exists()) {
+            return true;
+        }
+
+        return PageBlock::query()
+            ->where('type', PageBlockType::Gallery->value)
+            ->whereNotNull('settings')
+            ->get(['settings'])
+            ->contains(fn (PageBlock $block): bool => in_array($this->getKey(), $block->galleryMediaIds(), true));
     }
 
     private function isReferencedBy(mixed $value): bool

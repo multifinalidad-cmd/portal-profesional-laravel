@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Enums\PageStatus;
 use App\Filament\Pages\ManageSite;
 use App\Models\HomeBlock;
 use App\Models\HomeSection;
 use App\Models\Menu;
 use App\Models\MenuItem;
+use App\Models\Page;
 use App\Models\Profile;
 use App\Models\SocialLink;
 use App\Models\User;
@@ -44,9 +46,25 @@ class AdminContentTest extends TestCase
             '/admin/services/create',
             '/admin/service-categories',
             '/admin/service-categories/create',
+            '/admin/pages',
+            '/admin/pages/create',
         ] as $url) {
             $this->actingAs($editor)->get($url)->assertOk();
         }
+    }
+
+    public function test_page_resource_exposes_content_blocks(): void
+    {
+        $editor = User::factory()->create();
+        $page = Page::query()->create([
+            'title' => 'Página administrable',
+            'slug' => 'pagina-administrable',
+            'status' => PageStatus::Draft,
+        ]);
+
+        $this->actingAs($editor)
+            ->get('/admin/pages/'.$page->getKey().'/edit')
+            ->assertOk();
     }
 
     public function test_only_administrators_can_open_site_settings(): void
