@@ -16,6 +16,13 @@
     --color-accent-700: var(--accent-700);
 }
 
+/* Superficies alternas del inicio: blanco y tinte derivado del color de acento. */
+.home-surface-tint {
+    background-color: var(--accent-50);
+    background-image: radial-gradient(ellipse 70% 60% at 85% 0%, var(--accent-100), transparent 70%);
+    background-repeat: no-repeat;
+}
+
 /* Acordeón nativo: oculta el triángulo del navegador en <summary>. */
 summary::-webkit-details-marker {
     display: none;

@@ -12,6 +12,34 @@
     $heroPrimaryUrl = $resolveRoute($site['hero_primary_route'], 'quote');
     $heroSecondaryUrl = $resolveRoute($site['hero_secondary_route'], 'profile');
     $ctaUrl = $resolveRoute($site['cta_route'], 'quote');
+
+    // Alterna blanco y tinte de acento entre las secciones que realmente se renderizan.
+    $surfaceMap = [];
+    $nextIsTint = false;
+
+    foreach ($sections as $key => $section) {
+        $renders = match ($key) {
+            'hero', 'contact' => true,
+            'profile' => (bool) $profile,
+            'benefits', 'process', 'faq' => ($site['blocks'][$key] ?? collect())->isNotEmpty(),
+            'services' => ($featuredServices ?? collect())->isNotEmpty(),
+            'projects' => ($homeProjects ?? collect())->isNotEmpty(),
+            default => false,
+        };
+
+        if (! $renders) {
+            continue;
+        }
+
+        if ($key === 'contact') {
+            $surfaceMap[$key] = 'dark';
+
+            continue;
+        }
+
+        $surfaceMap[$key] = $nextIsTint ? 'tint' : 'white';
+        $nextIsTint = ! $nextIsTint;
+    }
 @endphp
 
 @push('structured_data')
@@ -107,6 +135,12 @@
 
 @section('content')
     @foreach ($sections as $key => $section)
+        @php
+            $surfaceClass = ($surfaceMap[$key] ?? 'white') === 'tint'
+                ? 'home-surface-tint'
+                : 'bg-white';
+        @endphp
+
         @switch($key)
             @case('hero')
                 <section class="relative overflow-hidden border-b border-slate-200 bg-white" aria-labelledby="hero-title">
@@ -234,7 +268,7 @@
                         $skills = $profile->skills->where('is_visible', true)->take(10);
                     @endphp
 
-                    <section class="border-b border-slate-200 bg-slate-50" aria-labelledby="resumen-perfil">
+                    <section class="border-b border-slate-200 {{ $surfaceClass }}" aria-labelledby="resumen-perfil">
                         <div class="mx-auto grid w-full max-w-7xl gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-start">
                             <div>
                                 <p class="text-xs font-semibold uppercase tracking-wider text-accent-700">Perfil</p>
@@ -317,7 +351,7 @@
                 @endphp
 
                 @if ($benefits->isNotEmpty())
-                    <section class="border-b border-slate-200 bg-gradient-to-b from-white to-slate-50" aria-labelledby="beneficios-title">
+                    <section class="border-b border-slate-200 {{ $surfaceClass }}" aria-labelledby="beneficios-title">
                         <div class="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8">
                             <div class="max-w-2xl">
                                 <p class="text-xs font-semibold uppercase tracking-wider text-accent-700">Ventajas</p>
@@ -357,7 +391,7 @@
                 @endphp
 
                 @if ($steps->isNotEmpty())
-                    <section class="border-b border-slate-200 bg-slate-50" aria-labelledby="proceso-title">
+                    <section class="border-b border-slate-200 {{ $surfaceClass }}" aria-labelledby="proceso-title">
                         <div class="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8">
                             <div class="max-w-2xl">
                                 <p class="text-xs font-semibold uppercase tracking-wider text-accent-700">Proceso</p>
@@ -393,7 +427,7 @@
                 @endphp
 
                 @if ($faqs->isNotEmpty())
-                    <section class="border-b border-slate-200 bg-white" aria-labelledby="preguntas-title">
+                    <section class="border-b border-slate-200 {{ $surfaceClass }}" aria-labelledby="preguntas-title">
                         <div class="mx-auto w-full max-w-4xl px-5 py-20 sm:px-8">
                             <div class="max-w-2xl">
                                 <p class="text-xs font-semibold uppercase tracking-wider text-accent-700">Dudas</p>
@@ -431,7 +465,7 @@
                 @endphp
 
                 @if ($services->isNotEmpty())
-                    <section class="border-b border-slate-200 bg-white" aria-labelledby="servicios-inicio-title">
+                    <section class="border-b border-slate-200 {{ $surfaceClass }}" aria-labelledby="servicios-inicio-title">
                         <div class="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8">
                             <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
                                 <div class="max-w-2xl">
@@ -514,7 +548,7 @@
                 @endphp
 
                 @if ($projects->isNotEmpty())
-                    <section class="border-b border-slate-200 bg-slate-50" aria-labelledby="proyectos-inicio-title">
+                    <section class="border-b border-slate-200 {{ $surfaceClass }}" aria-labelledby="proyectos-inicio-title">
                         <div class="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8">
                             <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
                                 <div class="max-w-2xl">

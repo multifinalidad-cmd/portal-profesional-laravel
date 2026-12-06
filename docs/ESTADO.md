@@ -74,6 +74,7 @@ El portafolio `/proyectos` y su detalle están implementados con 10 proyectos re
 - Nueve secciones (`hero`, `profile`, `benefits`, `process`, `services`, `projects`, `faq`, `blog`, `contact`) con visibilidad y orden.
 - Las secciones sin contenido se ocultan automáticamente (incluido el perfil no publicado).
 - Portada con logotipo real de G.A. WEB LAB, copy editable desde el CMS y aviso de entorno mientras el sitio no sea indexable.
+- Las secciones del inicio alternan fondo blanco con un tinte suave derivado del color de acento (`--accent-50` y `--accent-100`). La alternancia se calcula con las secciones que realmente se renderizan, así que se mantiene al ocultar o reordenar secciones desde el CMS; el bloque final de contacto conserva el fondo oscuro.
 
 ### Bloques de contenido del inicio
 
