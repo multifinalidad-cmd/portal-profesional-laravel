@@ -51,6 +51,10 @@ class PageController extends Controller
     {
         $profile = Profile::current();
 
+        $education = collect();
+        $certifications = collect();
+        $hiddenStudies = 0;
+
         if ($profile?->isPubliclyVisible()) {
             $profile->load([
                 'experiences' => fn ($query) => $query->where('is_visible', true),
@@ -58,11 +62,41 @@ class PageController extends Controller
                 'certifications' => fn ($query) => $query->where('is_visible', true),
                 'skills' => fn ($query) => $query->where('is_visible', true),
             ]);
+
+            // Si no hay estudios destacados se muestran todos: el perfil nunca
+            // queda vacío por no haber marcado la casilla en el panel.
+            $featuredEducation = $profile->education->where('is_featured', true);
+            $featuredCertifications = $profile->certifications->where('is_featured', true);
+
+            $education = $featuredEducation->isNotEmpty() ? $featuredEducation : $profile->education;
+            $certifications = $featuredCertifications->isNotEmpty() ? $featuredCertifications : $profile->certifications;
+
+            $hiddenStudies = ($profile->education->count() - $education->count())
+                + ($profile->certifications->count() - $certifications->count());
         } else {
             $profile = null;
         }
 
-        return view('profile', ['profile' => $profile]);
+        return view('profile', [
+            'profile' => $profile,
+            'education' => $education,
+            'certifications' => $certifications,
+            'hiddenStudies' => $hiddenStudies,
+        ]);
+    }
+
+    public function profileStudies(): View
+    {
+        $profile = Profile::current();
+
+        abort_unless($profile?->isPubliclyVisible(), 404);
+
+        $profile->load([
+            'education' => fn ($query) => $query->where('is_visible', true),
+            'certifications' => fn ($query) => $query->where('is_visible', true),
+        ]);
+
+        return view('profile.studies', ['profile' => $profile]);
     }
 
     public function blog(): View

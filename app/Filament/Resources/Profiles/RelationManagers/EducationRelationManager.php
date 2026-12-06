@@ -54,6 +54,9 @@ class EducationRelationManager extends RelationManager
                 Toggle::make('is_visible')
                     ->label('Visible en el perfil')
                     ->default(true),
+                Toggle::make('is_featured')
+                    ->label('Destacar en el perfil')
+                    ->helperText('Los estudios destacados se muestran en la página del perfil; el resto queda en «Ver todos los estudios».'),
             ])
             ->columns(2);
     }
@@ -84,6 +87,9 @@ class EducationRelationManager extends RelationManager
                     ->sortable(),
                 IconColumn::make('is_visible')
                     ->label('Visible')
+                    ->boolean(),
+                IconColumn::make('is_featured')
+                    ->label('Destacado')
                     ->boolean(),
             ])
             ->headerActions([

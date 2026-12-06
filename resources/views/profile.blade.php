@@ -213,7 +213,7 @@
                         </section>
                     @endif
 
-                    @if ($profile->education->isNotEmpty())
+                    @if ($education->isNotEmpty())
                         <section aria-labelledby="formacion-title">
                             <div class="flex items-center gap-3">
                                 <span class="grid h-10 w-10 place-items-center rounded-xl bg-accent-50 text-accent-700">
@@ -223,23 +223,23 @@
                             </div>
 
                             <div class="mt-8 grid gap-4 sm:grid-cols-2">
-                                @foreach ($profile->education as $education)
+                                @foreach ($education as $study)
                                     <article class="rounded-2xl border border-slate-200 bg-white p-6">
                                         <p class="font-mono text-xs text-slate-500">
-                                            @if ($education->started_on && $education->ended_on)
-                                                {{ $education->started_on->translatedFormat('Y') }} — {{ $education->ended_on->translatedFormat('Y') }}
-                                            @elseif ($education->started_on)
-                                                {{ $education->started_on->translatedFormat('Y') }} — Actualidad
-                                            @elseif ($education->ended_on)
-                                                {{ $education->ended_on->translatedFormat('Y') }}
+                                            @if ($study->started_on && $study->ended_on)
+                                                {{ $study->started_on->translatedFormat('Y') }} – {{ $study->ended_on->translatedFormat('Y') }}
+                                            @elseif ($study->started_on)
+                                                {{ $study->started_on->translatedFormat('Y') }} – Actualidad
+                                            @elseif ($study->ended_on)
+                                                {{ $study->ended_on->translatedFormat('Y') }}
                                             @else
                                                 Formación
                                             @endif
                                         </p>
-                                        <h3 class="mt-2 text-base font-semibold text-slate-900">{{ $education->program }}</h3>
-                                        <p class="mt-1 text-sm text-slate-600">{{ $education->institution }}</p>
-                                        @if ($education->description)
-                                            <p class="mt-3 text-sm leading-relaxed text-slate-500">{{ $education->description }}</p>
+                                        <h3 class="mt-2 text-base font-semibold text-slate-900">{{ $study->program }}</h3>
+                                        <p class="mt-1 text-sm text-slate-600">{{ $study->institution }}</p>
+                                        @if ($study->description)
+                                            <p class="mt-3 text-sm leading-relaxed text-slate-500">{{ $study->description }}</p>
                                         @endif
                                     </article>
                                 @endforeach
@@ -247,7 +247,7 @@
                         </section>
                     @endif
 
-                    @if ($profile->certifications->isNotEmpty())
+                    @if ($certifications->isNotEmpty())
                         <section aria-labelledby="certificaciones-title">
                             <div class="flex items-center gap-3">
                                 <span class="grid h-10 w-10 place-items-center rounded-xl bg-accent-50 text-accent-700">
@@ -257,7 +257,7 @@
                             </div>
 
                             <ul class="mt-8 space-y-3">
-                                @foreach ($profile->certifications as $certification)
+                                @foreach ($certifications as $certification)
                                     <li class="rounded-2xl border border-slate-200 bg-white p-5">
                                         <div class="flex flex-wrap items-baseline justify-between gap-2">
                                             <h3 class="text-base font-semibold text-slate-900">{{ $certification->name }}</h3>
@@ -279,6 +279,23 @@
                                 @endforeach
                             </ul>
                         </section>
+                    @endif
+
+                    @if ($hiddenStudies > 0)
+                        <a
+                            href="{{ route('profile.studies') }}"
+                            class="group flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-6 transition hover:border-accent-200 hover:bg-accent-50/50 sm:flex-row sm:items-center sm:justify-between"
+                        >
+                            <div>
+                                <p class="text-base font-semibold text-slate-900">Ver todos los estudios</p>
+                                <p class="mt-1 text-sm leading-relaxed text-slate-600">
+                                    {{ $hiddenStudies }} {{ $hiddenStudies === 1 ? 'estudio adicional' : 'estudios adicionales' }} entre formación y certificaciones.
+                                </p>
+                            </div>
+                            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent-50 text-accent-700 transition group-hover:bg-accent-100">
+                                <x-ui.icon name="arrow-right" :size="18" />
+                            </span>
+                        </a>
                     @endif
                 </div>
 

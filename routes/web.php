@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PageController::class, 'home'])->name('home');
 Route::get('/perfil', [PageController::class, 'profile'])->name('profile');
+Route::get('/perfil/estudios', [PageController::class, 'profileStudies'])->name('profile.studies');
 Route::get('/servicios', [ServiceController::class, 'index'])->name('services.index');
 Route::get('/servicios/{service}', [ServiceController::class, 'show'])->name('services.show');
 Route::get('/proyectos', [ProjectController::class, 'index'])->name('projects.index');

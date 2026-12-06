@@ -269,4 +269,79 @@ class SiteContentTest extends TestCase
 
         $this->get('/')->assertOk()->assertDontSee('Perfil oculto');
     }
+
+    public function test_profile_limits_studies_to_featured_and_links_to_the_full_list(): void
+    {
+        $profile = Profile::query()->create([
+            'full_name' => 'Ana Pérez',
+            'headline' => 'Desarrollo de aplicaciones web',
+            'bio' => 'Perfil verificado.',
+            'is_published' => true,
+        ]);
+
+        Education::query()->create([
+            'profile_id' => $profile->getKey(),
+            'program' => 'Ingeniería de sistemas',
+            'institution' => 'Universidad',
+            'ended_on' => '2019-12-01',
+            'is_visible' => true,
+            'is_featured' => true,
+        ]);
+
+        Education::query()->create([
+            'profile_id' => $profile->getKey(),
+            'program' => 'Especialización complementaria',
+            'institution' => 'Universidad',
+            'ended_on' => '2022-12-01',
+            'is_visible' => true,
+            'is_featured' => false,
+        ]);
+
+        Certification::query()->create([
+            'profile_id' => $profile->getKey(),
+            'name' => 'Certificación de desarrollo',
+            'issuer' => 'Entidad',
+            'issued_on' => '2023-01-01',
+            'is_visible' => true,
+            'is_featured' => true,
+        ]);
+
+        Certification::query()->create([
+            'profile_id' => $profile->getKey(),
+            'name' => 'Certificación complementaria',
+            'issuer' => 'Entidad',
+            'issued_on' => '2021-01-01',
+            'is_visible' => true,
+            'is_featured' => false,
+        ]);
+
+        $this->get('/perfil')
+            ->assertOk()
+            ->assertSee('Ingeniería de sistemas')
+            ->assertSee('Certificación de desarrollo')
+            ->assertDontSee('Especialización complementaria')
+            ->assertDontSee('Certificación complementaria')
+            ->assertSee('Ver todos los estudios')
+            ->assertSee(route('profile.studies'), false);
+
+        $this->get('/perfil/estudios')
+            ->assertOk()
+            ->assertSee('Estudios y certificaciones')
+            ->assertSee('Ingeniería de sistemas')
+            ->assertSee('Especialización complementaria')
+            ->assertSee('Certificación de desarrollo')
+            ->assertSee('Certificación complementaria')
+            ->assertSee('noindex, follow', false);
+    }
+
+    public function test_studies_page_requires_a_published_profile(): void
+    {
+        Profile::query()->create([
+            'full_name' => 'Perfil oculto',
+            'headline' => 'Titular',
+            'is_published' => false,
+        ]);
+
+        $this->get('/perfil/estudios')->assertNotFound();
+    }
 }

@@ -101,6 +101,7 @@ Perfil profesional único (singleton).
 | `ended_on` | date nullable | |
 | `sort_order` | unsigned int | |
 | `is_visible` | boolean | |
+| `is_featured` | boolean | Aparece en la página principal del perfil; el resto queda en `/perfil/estudios` |
 | `created_at`, `updated_at` | timestamp | UTC |
 
 ### `certifications`
@@ -115,6 +116,7 @@ Perfil profesional único (singleton).
 | `credential_url` | string nullable | Solo HTTPS en la vista pública |
 | `sort_order` | unsigned int | |
 | `is_visible` | boolean | |
+| `is_featured` | boolean | Aparece en la página principal del perfil; el resto queda en `/perfil/estudios` |
 | `created_at`, `updated_at` | timestamp | UTC |
 
 ### `skills`

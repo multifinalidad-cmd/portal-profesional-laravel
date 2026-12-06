@@ -66,7 +66,9 @@ El portafolio `/proyectos` y su detalle están implementados con 10 proyectos re
 - El perfil oculto no aparece en el inicio; el perfil publicado se resume en la portada.
 - Enlaces de credenciales y CV restringidos a HTTPS/descarga controlada.
 - `education.started_on` es opcional: la hoja de vida solo aporta el año de grado, así que la formación puede registrarse con la fecha de finalización únicamente.
-- Perfil **publicado** con información profesional verificada de la hoja de vida y sus anexos: resumen, cinco experiencias (Aguas de Sucre S.A. E.S.P. 2020–2023, Creativos Tecnológicos IT 2016–2019, Universidad de Córdoba 2021–2023, Hotel y Centro de Eventos Malibú 2014 e I.E. Víctor Zubiría 2017), dos formaciones, siete certificaciones con emisor, fecha y horas, y trece habilidades.
+- Perfil **publicado** con información profesional verificada de la hoja de vida y sus anexos: resumen, cinco experiencias (Aguas de Sucre S.A. E.S.P. 2020–2023, Creativos Tecnológicos IT 2016–2019, Universidad de Córdoba 2021–2023, Hotel y Centro de Eventos Malibú 2014 e I.E. Víctor Zubiría 2017), dos formaciones, ocho cursos y certificaciones con emisor, fecha y horas, y trece habilidades.
+- La página `/perfil` muestra solo los estudios marcados como **destacados** (los relacionados con el desarrollo de aplicaciones: Ingeniería de Sistemas, Diseño web, Dispositivos móviles y Ruta Formativa TIC). Los demás quedan en `/perfil/estudios`, accesible desde «Ver todos los estudios».
+- Si ninguna formación o certificación está marcada como destacada, el perfil muestra todas para no quedar vacío. `is_featured` se edita en el CMS con una casilla independiente de la visibilidad.
 - Del CV se excluyen documento, fecha y lugar de nacimiento, dirección, teléfonos, correo personal, estado civil y cualquier dato personal. Tampoco se publican los empleos sin relación con los servicios (gestor cultural, auxiliar administrativo, docencia escolar).
 
 ### Inicio administrable
@@ -169,7 +171,7 @@ El portafolio `/proyectos` y su detalle están implementados con 10 proyectos re
 - Lighthouse sobre `/servicios`, el detalle de servicio y el filtro por categoría: **Accesibilidad 100, Buenas prácticas 100, SEO 100**.
 - Panel de administración: **Accesibilidad 100** tras ajustar el tono 600 del color primario para contraste AA.
 - `noindex, nofollow` global mientras `indexable` esté desactivado; `noindex, follow` en el perfil no publicado.
-- Pruebas automatizadas: **81 pruebas, 321 aserciones, todas pasando**.
+- Pruebas automatizadas: **83 pruebas, 336 aserciones, todas pasando**.
 
 ## Pruebas ejecutadas
 

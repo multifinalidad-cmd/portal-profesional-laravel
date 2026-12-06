@@ -21,6 +21,7 @@ class Education extends Model
         'ended_on',
         'sort_order',
         'is_visible',
+        'is_featured',
     ];
 
     protected function casts(): array
@@ -30,6 +31,7 @@ class Education extends Model
             'ended_on' => 'date',
             'sort_order' => 'integer',
             'is_visible' => 'boolean',
+            'is_featured' => 'boolean',
         ];
     }
 

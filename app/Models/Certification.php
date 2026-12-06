@@ -20,6 +20,7 @@ class Certification extends Model
         'credential_url',
         'sort_order',
         'is_visible',
+        'is_featured',
     ];
 
     protected function casts(): array
@@ -29,6 +30,7 @@ class Certification extends Model
             'expires_on' => 'date',
             'sort_order' => 'integer',
             'is_visible' => 'boolean',
+            'is_featured' => 'boolean',
         ];
     }
 
