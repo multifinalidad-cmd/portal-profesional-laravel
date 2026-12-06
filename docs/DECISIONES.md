@@ -93,6 +93,7 @@
 - `benefits` y `technologies` se guardan como listas JSON y se muestran solo si tienen valores. `scope` es texto opcional. Ninguno se rellena con datos no verificados.
 - El botón principal del servicio siempre lleva al cotizador. `cta_label` y `cta_url` permiten un enlace externo opcional, validado como URL.
 - La imagen es opcional. Si falta, la tarjeta y el detalle usan un encabezado compacto con icono y categoría en lugar de reservar un bloque de imagen vacío.
+- Las tarjetas del inicio y del catálogo alternan superficie sólida con el color de acento (texto blanco) y superficie blanca (texto oscuro) para reforzar la identidad visual. La alternancia se calcula por índice de la lista y la tarjeta sólida usa `accent-600`, que mantiene contraste AA con texto blanco en todas las paletas disponibles.
 - El JSON-LD del detalle usa `Service` con `provider` de la marca; no incluye precios ni valoraciones. El listado usa `CollectionPage` + `ItemList` + `BreadcrumbList`.
 - La sección `services` del inicio solo se renderiza si hay servicios destacados visibles; el título y el subtítulo se editan en **Secciones del inicio**.
 

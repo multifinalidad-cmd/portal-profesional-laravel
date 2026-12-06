@@ -117,6 +117,7 @@ El portafolio `/proyectos` y su detalle están implementados con 10 proyectos re
 - Contenido inicial sembrado con 6 servicios y 3 categorías coherentes con lo que el sitio ya declara: sitios web corporativos, tiendas en línea, aplicaciones a medida, rediseño, mantenimiento y optimización técnica. No incluye precios, clientes, métricas ni resultados.
 - El botón principal de cada servicio lleva al cotizador. El enlace externo (`cta_url`) es opcional y solo se muestra si está configurado.
 - Los servicios sin imagen usan un encabezado compacto con icono y categoría; no se reservan bloques de imagen vacíos.
+- Las tarjetas de servicio del inicio y del catálogo alternan fondo sólido del color de acento (texto blanco) y fondo blanco (texto oscuro). La tarjeta sólida usa `accent-600` y mantiene contraste AA; el patrón se repite por índice, así que siempre alterna sin depender de las imágenes.
 
 ### Páginas dinámicas
 

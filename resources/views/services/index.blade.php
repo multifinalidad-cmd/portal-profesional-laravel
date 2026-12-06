@@ -160,8 +160,13 @@
                     @foreach ($services as $service)
                         @php
                             $benefits = $service->benefitList();
+                            $isSolid = $loop->index % 2 === 0;
                         @endphp
-                        <li class="group flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:border-slate-300 hover:shadow-md">
+                        <li @class([
+                            'group flex h-full flex-col overflow-hidden rounded-3xl border shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg',
+                            'border-accent-600 bg-accent-600 hover:bg-accent-700' => $isSolid,
+                            'border-accent-100 bg-white hover:border-accent-200' => ! $isSolid,
+                        ])>
                             @if ($service->image)
                                 <img
                                     src="{{ $service->image->url(640) }}"
@@ -173,11 +178,23 @@
                                     class="aspect-[16/10] w-full object-cover transition duration-300 group-hover:scale-[1.02]"
                                 >
                             @else
-                                <div class="flex items-center gap-3 border-b border-slate-100 bg-gradient-to-r from-accent-50 to-white px-5 py-4">
-                                    <span class="grid h-10 w-10 place-items-center rounded-xl bg-white text-accent-700 shadow-sm">
+                                <div @class([
+                                    'flex items-center gap-3 border-b px-5 py-4',
+                                    'border-white/15 bg-white/10' => $isSolid,
+                                    'border-accent-100 bg-gradient-to-r from-accent-50 to-white' => ! $isSolid,
+                                ])>
+                                    <span @class([
+                                        'grid h-10 w-10 place-items-center rounded-xl',
+                                        'bg-white/15 text-white ring-1 ring-white/20' => $isSolid,
+                                        'bg-white text-accent-700 shadow-sm' => ! $isSolid,
+                                    ])>
                                         <x-ui.icon name="briefcase" :size="18" />
                                     </span>
-                                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                                    <span @class([
+                                        'text-[11px] font-semibold uppercase tracking-wider',
+                                        'text-white/90' => $isSolid,
+                                        'text-slate-500' => ! $isSolid,
+                                    ])>
                                         {{ $service->category?->name ?? 'Servicio' }}
                                     </span>
                                 </div>
@@ -185,34 +202,58 @@
 
                             <div class="flex flex-1 flex-col p-5">
                                 @if ($service->image && $service->category)
-                                    <p class="text-[11px] font-semibold uppercase tracking-wider text-accent-700">
+                                    <p @class([
+                                        'text-[11px] font-semibold uppercase tracking-wider',
+                                        'text-white/90' => $isSolid,
+                                        'text-accent-700' => ! $isSolid,
+                                    ])>
                                         {{ $service->category->name }}
                                     </p>
                                 @endif
 
-                                <h3 class="mt-2 text-lg font-semibold leading-snug text-slate-900">
-                                    <a href="{{ $service->url() }}" class="transition hover:text-accent-700">
+                                <h3 @class([
+                                    'mt-2 text-lg font-semibold leading-snug',
+                                    'text-white' => $isSolid,
+                                    'text-slate-900' => ! $isSolid,
+                                ])>
+                                    <a href="{{ $service->url() }}" @class([
+                                        'transition',
+                                        'hover:text-accent-100' => $isSolid,
+                                        'hover:text-accent-700' => ! $isSolid,
+                                    ])>
                                         {{ $service->title }}
                                     </a>
                                 </h3>
 
-                                <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600">
+                                <p @class([
+                                    'mt-2 line-clamp-3 text-sm leading-relaxed',
+                                    'text-white/90' => $isSolid,
+                                    'text-slate-600' => ! $isSolid,
+                                ])>
                                     {{ $service->summary }}
                                 </p>
 
                                 @if ($benefits !== [])
                                     <ul class="mt-4 space-y-1.5">
                                         @foreach (array_slice($benefits, 0, 3) as $benefit)
-                                            <li class="flex items-start gap-2 text-xs text-slate-600">
-                                                <x-ui.icon name="check" :size="14" class="mt-0.5 shrink-0 text-accent-600" />
+                                            <li @class([
+                                                'flex items-start gap-2 text-xs',
+                                                'text-white/90' => $isSolid,
+                                                'text-slate-600' => ! $isSolid,
+                                            ])>
+                                                <x-ui.icon name="check" :size="14" class="mt-0.5 shrink-0 {{ $isSolid ? 'text-accent-100' : 'text-accent-600' }}" />
                                                 <span>{{ $benefit }}</span>
                                             </li>
                                         @endforeach
                                     </ul>
                                 @endif
 
-                                <div class="mt-auto flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
-                                    <a href="{{ $service->url() }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-accent-700 transition hover:text-accent-600">
+                                <div @class([
+                                    'mt-auto flex items-center justify-between gap-3 border-t pt-4',
+                                    'border-white/15' => $isSolid,
+                                    'border-slate-100' => ! $isSolid,
+                                ])>
+                                    <a href="{{ $service->url() }}" class="inline-flex items-center gap-1.5 text-sm font-semibold transition {{ $isSolid ? 'text-white hover:text-accent-100' : 'text-accent-700 hover:text-accent-600' }}">
                                         Ver servicio
                                         <x-ui.icon name="arrow-right" :size="15" />
                                     </a>
