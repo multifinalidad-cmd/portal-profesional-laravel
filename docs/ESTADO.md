@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: 2026-12-03
+Última actualización: 2026-12-06
 
 ## Etapa actual
 
@@ -66,7 +66,8 @@ El portafolio `/proyectos` y su detalle están implementados con 10 proyectos re
 - El perfil oculto no aparece en el inicio; el perfil publicado se resume en la portada.
 - Enlaces de credenciales y CV restringidos a HTTPS/descarga controlada.
 - `education.started_on` es opcional: la hoja de vida solo aporta el año de grado, así que la formación puede registrarse con la fecha de finalización únicamente.
-- Datos reales de la hoja de vida cargados como **borrador sin publicar**: nombre, titular, resumen, tres experiencias, dos formaciones, cinco estudios complementarios y siete habilidades. Pendiente de confirmar el reparto de funciones entre los dos empleos y el emisor de cada diplomado.
+- Perfil **publicado** con información profesional verificada de la hoja de vida y sus anexos: resumen, cinco experiencias (Aguas de Sucre S.A. E.S.P. 2020–2023, Creativos Tecnológicos IT 2016–2019, Universidad de Córdoba 2021–2023, Hotel y Centro de Eventos Malibú 2014 e I.E. Víctor Zubiría 2017), dos formaciones, siete certificaciones con emisor, fecha y horas, y trece habilidades.
+- Del CV se excluyen documento, fecha y lugar de nacimiento, dirección, teléfonos, correo personal, estado civil y cualquier dato personal. Tampoco se publican los empleos sin relación con los servicios (gestor cultural, auxiliar administrativo, docencia escolar).
 
 ### Inicio administrable
 
@@ -194,7 +195,7 @@ Cobertura actual:
 ## Bloqueos y limitaciones
 
 - **MySQL no está instalado** en el equipo local. Todo el desarrollo local usa SQLite; MySQL queda documentado como destino de producción.
-- **Contenido real del perfil, portafolio y servicios**: la hoja de vida sigue como borrador no publicado; el portafolio publica 10 sitios revisados y el catálogo publica 6 servicios. Blog, clientes, testimonios y métricas siguen sin contenido; no se inventan.
+- **Contenido real del perfil, portafolio y servicios**: el perfil publica solo la trayectoria profesional verificada de la hoja de vida; el portafolio publica 10 sitios revisados y el catálogo publica 6 servicios. Faltan la foto profesional y la decisión sobre publicar el CV descargable. Blog, clientes, testimonios y métricas siguen sin contenido; no se inventan.
 - **`aportapaz.com` no está activo**: devuelve HTTP 500 y una página en blanco. Se excluyó del portafolio hasta que el sitio responda y su contenido pueda revisarse.
 - **Datos de contacto de ejemplo** (`contacto@ejemplo.com`, `+57 300 000 0000`, WhatsApp `573000000000`): son marcadores visibles en el pie y en el cotizador hasta que se reemplacen por los datos reales desde `Identidad`.
 - **Cotizador sin notificación por correo**: las solicitudes se guardan en el panel, pero no se envía aviso hasta configurar SMTP y una notificación.

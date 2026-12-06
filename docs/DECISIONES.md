@@ -72,6 +72,8 @@
 - La formación admite `started_on` nulo porque una hoja de vida suele indicar solo el año de grado; la vista muestra un único año cuando no hay fecha de inicio y el orden usa `COALESCE(ended_on, started_on)`.
 - Las certificaciones se ordenan por fecha de emisión y luego por orden manual; sin fecha quedan al final.
 - Los datos de contacto del sitio (`email`, `phone`, `whatsapp`) se cargan como marcadores de ejemplo y se reemplazan desde `Identidad`; no se publican datos personales sin confirmación explícita (por ejemplo, número de documento).
+- El perfil publica únicamente la información profesional verificada de la hoja de vida y sus anexos: formación, experiencia, certificaciones y habilidades. Se excluyen documento, fecha y lugar de nacimiento, dirección, teléfonos, correo personal, estado civil y los empleos ajenos a los servicios ofrecidos.
+- Las certificaciones muestran emisor, fecha y horas solo cuando el CV o el diploma lo confirman; no se inventan credenciales, enlaces de verificación ni resultados.
 
 ### Cotizador
 
