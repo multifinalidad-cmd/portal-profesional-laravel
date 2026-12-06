@@ -23,6 +23,33 @@
     background-repeat: no-repeat;
 }
 
+/* Preguntas frecuentes: banda más marcada para separarla del resto. */
+.home-surface-faq {
+    background-color: var(--accent-100);
+    background-image: radial-gradient(ellipse 70% 65% at 15% 0%, var(--accent-50), transparent 70%);
+    background-repeat: no-repeat;
+}
+
+/* Aparición progresiva de las secciones al hacer scroll. */
+.reveal-ready [data-reveal] {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.65s ease-out, transform 0.65s ease-out;
+}
+
+.reveal-ready [data-reveal].is-revealed {
+    opacity: 1;
+    transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-reveal] {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+}
+
 /* Acordeón nativo: oculta el triángulo del navegador en <summary>. */
 summary::-webkit-details-marker {
     display: none;

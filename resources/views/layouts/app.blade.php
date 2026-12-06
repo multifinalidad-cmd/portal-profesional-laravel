@@ -4,6 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
+    <script>
+        if (! window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            document.documentElement.classList.add('reveal-ready');
+        }
+    </script>
+
     @php
         $rawTitle = trim($__env->yieldContent('title'));
         $pageTitle = $rawTitle !== '' ? $rawTitle.' · '.$site['brand'] : $site['seo']['title'];

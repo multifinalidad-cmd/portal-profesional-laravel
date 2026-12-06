@@ -75,6 +75,8 @@ El portafolio `/proyectos` y su detalle están implementados con 10 proyectos re
 - Las secciones sin contenido se ocultan automáticamente (incluido el perfil no publicado).
 - Portada con logotipo real de G.A. WEB LAB, copy editable desde el CMS y aviso de entorno mientras el sitio no sea indexable.
 - Las secciones del inicio alternan fondo blanco con un tinte suave derivado del color de acento (`--accent-50` y `--accent-100`). La alternancia se calcula con las secciones que realmente se renderizan, así que se mantiene al ocultar o reordenar secciones desde el CMS; el bloque final de contacto conserva el fondo oscuro.
+- La sección de preguntas frecuentes usa una banda de acento más marcada (`accent-100`) para separarla del resto y conserva el acordeón blanco legible.
+- El contenido de las secciones bajo la portada aparece con una transición suave de opacidad y desplazamiento al entrar en pantalla (`IntersectionObserver`). Se desactiva con `prefers-reduced-motion`; sin JavaScript el contenido se muestra de inmediato y no se añaden librerías de animación.
 
 ### Bloques de contenido del inicio
 

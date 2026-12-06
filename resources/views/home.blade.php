@@ -40,6 +40,11 @@
         $surfaceMap[$key] = $nextIsTint ? 'tint' : 'white';
         $nextIsTint = ! $nextIsTint;
     }
+
+    // Las preguntas frecuentes llevan una banda propia, más marcada que el tinte normal.
+    if (array_key_exists('faq', $surfaceMap)) {
+        $surfaceMap['faq'] = 'faq';
+    }
 @endphp
 
 @push('structured_data')
@@ -136,9 +141,11 @@
 @section('content')
     @foreach ($sections as $key => $section)
         @php
-            $surfaceClass = ($surfaceMap[$key] ?? 'white') === 'tint'
-                ? 'home-surface-tint'
-                : 'bg-white';
+            $surfaceClass = match ($surfaceMap[$key] ?? 'white') {
+                'tint' => 'home-surface-tint',
+                'faq' => 'home-surface-faq',
+                default => 'bg-white',
+            };
         @endphp
 
         @switch($key)
@@ -269,7 +276,7 @@
                     @endphp
 
                     <section class="border-b border-slate-200 {{ $surfaceClass }}" aria-labelledby="resumen-perfil">
-                        <div class="mx-auto grid w-full max-w-7xl gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-start">
+                        <div class="mx-auto grid w-full max-w-7xl gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-start" data-reveal>
                             <div>
                                 <p class="text-xs font-semibold uppercase tracking-wider text-accent-700">Perfil</p>
                                 <h2 id="resumen-perfil" class="mt-3 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
@@ -352,7 +359,7 @@
 
                 @if ($benefits->isNotEmpty())
                     <section class="border-b border-slate-200 {{ $surfaceClass }}" aria-labelledby="beneficios-title">
-                        <div class="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8">
+                        <div class="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8" data-reveal>
                             <div class="max-w-2xl">
                                 <p class="text-xs font-semibold uppercase tracking-wider text-accent-700">Ventajas</p>
                                 <h2 id="beneficios-title" class="mt-3 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
@@ -392,7 +399,7 @@
 
                 @if ($steps->isNotEmpty())
                     <section class="border-b border-slate-200 {{ $surfaceClass }}" aria-labelledby="proceso-title">
-                        <div class="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8">
+                        <div class="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8" data-reveal>
                             <div class="max-w-2xl">
                                 <p class="text-xs font-semibold uppercase tracking-wider text-accent-700">Proceso</p>
                                 <h2 id="proceso-title" class="mt-3 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
@@ -428,7 +435,7 @@
 
                 @if ($faqs->isNotEmpty())
                     <section class="border-b border-slate-200 {{ $surfaceClass }}" aria-labelledby="preguntas-title">
-                        <div class="mx-auto w-full max-w-4xl px-5 py-20 sm:px-8">
+                        <div class="mx-auto w-full max-w-4xl px-5 py-20 sm:px-8" data-reveal>
                             <div class="max-w-2xl">
                                 <p class="text-xs font-semibold uppercase tracking-wider text-accent-700">Dudas</p>
                                 <h2 id="preguntas-title" class="mt-3 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
@@ -466,7 +473,7 @@
 
                 @if ($services->isNotEmpty())
                     <section class="border-b border-slate-200 {{ $surfaceClass }}" aria-labelledby="servicios-inicio-title">
-                        <div class="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8">
+                        <div class="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8" data-reveal>
                             <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
                                 <div class="max-w-2xl">
                                     <p class="text-xs font-semibold uppercase tracking-wider text-accent-700">Servicios</p>
@@ -586,7 +593,7 @@
 
                 @if ($projects->isNotEmpty())
                     <section class="border-b border-slate-200 {{ $surfaceClass }}" aria-labelledby="proyectos-inicio-title">
-                        <div class="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8">
+                        <div class="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8" data-reveal>
                             <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
                                 <div class="max-w-2xl">
                                     <p class="text-xs font-semibold uppercase tracking-wider text-accent-700">Portafolio</p>
@@ -745,7 +752,7 @@
 
             @case('contact')
                 <section class="bg-slate-900" aria-labelledby="cta-title">
-                    <div class="mx-auto flex w-full max-w-7xl flex-col items-start justify-between gap-8 px-5 py-16 sm:px-8 lg:flex-row lg:items-center">
+                    <div class="mx-auto flex w-full max-w-7xl flex-col items-start justify-between gap-8 px-5 py-16 sm:px-8 lg:flex-row lg:items-center" data-reveal>
                         <div>
                             <h2 id="cta-title" class="max-w-2xl text-3xl font-semibold tracking-tight text-white sm:text-4xl">
                                 {{ $site['cta_title'] }}
