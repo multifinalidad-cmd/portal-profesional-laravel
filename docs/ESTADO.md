@@ -6,7 +6,7 @@
 
 **E0, E1 y E2 implementadas; E3 completa y E4 en curso con el blog.** El portal público ya consume identidad, navegación, inicio, perfil, portafolio, catálogo de servicios, páginas dinámicas y blog desde el CMS; la biblioteca multimedia es reutilizable y el sitio sigue en modo placeholder cuando no existe contenido real verificado.
 
-El portafolio `/proyectos` y su detalle están implementados con 10 proyectos reales revisados. El catálogo `/servicios` y su detalle están implementados con 6 servicios y 3 categorías, editables desde el CMS. El módulo de páginas dinámicas ya está operativo para crear contenido desde el CMS en rutas propias, con bloques de texto, listas, imágenes, columnas, destacados, llamadas a la acción, preguntas frecuentes y galerías. El blog `/blog` y el detalle `/blog/{slug}` ya están implementados con categorías, etiquetas, portada, extracto, editor enriquecido saneado, relacionados, búsqueda, fechas y programación. No se sembraron artículos de ejemplo: el blog queda vacío hasta que se redacte y publique contenido real. La notificación por correo de las cotizaciones sigue pendiente.
+El portafolio `/proyectos` y su detalle están implementados con 10 proyectos reales revisados. El catálogo `/servicios` y su detalle están implementados con 6 servicios y 3 categorías, editables desde el CMS. El módulo de páginas dinámicas ya está operativo para crear contenido desde el CMS en rutas propias, con bloques de texto, listas, imágenes, columnas, destacados, llamadas a la acción, preguntas frecuentes y galerías. El blog `/blog` y el detalle `/blog/{slug}` ya están implementados con categorías, etiquetas, portada, extracto, editor enriquecido saneado, relacionados, búsqueda, fechas y programación. El blog publica tres artículos de actualidad sobre IA adaptados de reportajes verificados de BBC News y WIRED, con enlace a la fuente y portadas ilustradas originales. La notificación por correo de las cotizaciones sigue pendiente.
 
 ## Entorno verificado (E0)
 
@@ -146,7 +146,9 @@ El portafolio `/proyectos` y su detalle están implementados con 10 proyectos re
 - Las imágenes dentro del cuerpo no se permiten: la portada se gestiona como `cover_media_id` y su borrado queda bloqueado mientras el artículo la use.
 - El slug se normaliza con `Str::slug` y se rechazan slugs reservados (`admin`, `api`, `media`, `sitemap`, entre otros).
 - El detalle emite `WebPage` + `BlogPosting` + `BreadcrumbList` en JSON-LD, con autor (`Person` o la marca), fechas, sección, palabras clave, imagen y tiempo de lectura. El listado emite `CollectionPage` + `ItemList` + `BreadcrumbList`.
-- No se sembraron artículos, categorías ni etiquetas de ejemplo: publicar contenido inventado contradiría la regla de información verificada. `/blog` muestra un estado vacío explícito hasta que se redacte el primer artículo real.
+- Contenido inicial: tres artículos publicados sobre IA, adaptados y contextualizados en español a partir de reportajes de BBC News (9 y 10 de diciembre de 2026) y WIRED (9 de diciembre de 2026). Cada texto enlaza a su fuente, identifica las citas traducidas y aclara que no reproduce el artículo original. No se inventaron autores: los artículos no tienen `author_id` y el JSON-LD usa la marca del sitio como `Organization`.
+- Las portadas son ilustraciones editoriales originales (SVG rasterizado a JPG), no fotografías de prensa. Se guardan en `database/seeders/assets/blog/` y `BlogSeeder` las importa a la biblioteca multimedia con sus variantes WebP y créditos.
+- `BlogSeeder` es idempotente: crea la categoría **Inteligencia artificial**, nueve etiquetas y los tres artículos solo si no existen por slug; no sobrescribe ediciones hechas en el panel. Se ejecuta con `php artisan db:seed --class=BlogSeeder`.
 
 ### SEO y datos estructurados
 
@@ -216,7 +218,7 @@ Cobertura actual:
 ## Bloqueos y limitaciones
 
 - **MySQL no está instalado** en el equipo local. Todo el desarrollo local usa SQLite; MySQL queda documentado como destino de producción.
-- **Contenido real del perfil, portafolio y servicios**: el perfil publica solo la trayectoria profesional verificada de la hoja de vida; el portafolio publica 10 sitios revisados y el catálogo publica 6 servicios. Faltan la foto profesional y la decisión sobre publicar el CV descargable. Blog, clientes, testimonios y métricas siguen sin contenido; no se inventan.
+- **Contenido real del perfil, portafolio y servicios**: el perfil publica solo la trayectoria profesional verificada de la hoja de vida; el portafolio publica 10 sitios revisados y el catálogo publica 6 servicios. Faltan la foto profesional y la decisión sobre publicar el CV descargable. Clientes, testimonios y métricas siguen sin contenido; no se inventan.
 - **`aportapaz.com` no está activo**: devuelve HTTP 500 y una página en blanco. Se excluyó del portafolio hasta que el sitio responda y su contenido pueda revisarse.
 - **Datos de contacto de ejemplo** (`contacto@ejemplo.com`, `+57 300 000 0000`, WhatsApp `573000000000`): son marcadores visibles en el pie y en el cotizador hasta que se reemplacen por los datos reales desde `Identidad`.
 - **Cotizador sin notificación por correo**: las solicitudes se guardan en el panel, pero no se envía aviso hasta configurar SMTP y una notificación.
@@ -227,14 +229,14 @@ Cobertura actual:
 - **MFA desactivado temporalmente en local** por petición del usuario. En producción/staging sigue siendo obligatorio; debe validarse el flujo y reactivarse antes de desplegar.
 - **CSP** aún no se aplica: debe diseñarse con las integraciones permitidas (Filament, analítica y AdSense futuro) para no romper el panel.
 - El correo usa `MAIL_MAILER=log`; no hay SMTP configurado.
-- El blog está implementado, pero no tiene artículos publicados: falta redactar y revisar el contenido real antes de publicarlo. No se sembraron textos de ejemplo.
+- El blog publica tres adaptaciones de noticias con atribución y enlace a la fuente. Antes de activar la indexación hay que revisar los textos, confirmar que los enlaces siguen vigentes y definir una política editorial para futuras adaptaciones.
 - Las páginas dinámicas están operativas, pero no tienen contenido público: falta redactar y publicar las páginas reales (por ejemplo, avisos legales) desde el CMS.
 - Las capturas del portafolio son imágenes estáticas tomadas el 2026-12-03; si un sitio cambia, la captura debe reemplazarse desde **Proyectos**.
 
 ## Próximos pasos (no iniciados)
 
 1. E3: notificación por correo de las cotizaciones (requiere SMTP y decisión sobre destinatarios).
-2. E4: `robots.txt`, sitemap, redirecciones y contenido real del blog.
+2. E4: `robots.txt`, sitemap y redirecciones; revisar el contenido del blog antes de habilitar la indexación.
 3. Crear política de privacidad y definir consentimiento de cookies antes de activar AdSense.
 4. Validar el flujo MFA en navegador y reactivar su obligatoriedad antes de producción.
 5. Definir la política CSP antes de producción.

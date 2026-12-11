@@ -4,7 +4,7 @@
     $blogSection = $site['sections']->get('blog');
     $pageTitle = $blogSection?->title ?: 'Blog';
     $pageSubtitle = $blogSection?->subtitle
-        ?: 'Notas sobre desarrollo web, rendimiento y mantenimiento de sitios y aplicaciones.';
+        ?: 'Notas sobre tecnología, desarrollo web e inteligencia artificial.';
 
     $canonicalParams = array_filter([
         'categoria' => $activeCategory?->slug,
@@ -118,7 +118,7 @@
                         type="search"
                         name="buscar"
                         value="{{ $search }}"
-                        placeholder="Rendimiento, Laravel, mantenimiento…"
+                        placeholder="IA, seguridad, derechos de autor…"
                         maxlength="100"
                         class="w-full rounded-full border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-accent-600 focus:outline-none focus:ring-2 focus:ring-accent-100"
                     >

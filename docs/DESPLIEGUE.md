@@ -35,9 +35,10 @@ Para cargar el portafolio y el catálogo de servicios iniciales (idempotente, no
 ```powershell
 php artisan db:seed --class=ProjectSeeder
 php artisan db:seed --class=ServiceSeeder
+php artisan db:seed --class=BlogSeeder
 ```
 
-Las capturas del portafolio se importan a `storage/app/private/media` desde `database/seeders/assets/projects/`; el seeder no enlaza archivos de `public/`.
+Las capturas del portafolio se importan a `storage/app/private/media` desde `database/seeders/assets/projects/`; el seeder no enlaza archivos de `public/`. Las portadas del blog se importan igual desde `database/seeders/assets/blog/` y `BlogSeeder` no sobrescribe artículos editados en el panel.
 
 En producción/staging, el primer acceso a `/admin` exige configurar la aplicación autenticadora (MFA). En local la exigencia está desactivada temporalmente y MFA queda como opción.
 

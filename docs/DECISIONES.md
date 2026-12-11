@@ -135,6 +135,9 @@
 - Los relacionados priorizan la misma categoría y completan con los artículos publicados más recientes. La búsqueda filtra por título, extracto y cuerpo, y se marca `noindex, follow` para no indexar resultados internos.
 - La sección `blog` del inicio muestra hasta tres artículos publicados y se oculta si no hay contenido o si se desactiva en **Secciones del inicio**. No se sembraron artículos de ejemplo: el blog queda vacío hasta que exista contenido real revisado.
 - El detalle emite `WebPage` + `BlogPosting` + `BreadcrumbList`; el listado, `CollectionPage` + `ItemList` + `BreadcrumbList`. El `BlogPosting` usa el extracto como descripción y omite campos vacíos.
+- El contenido inicial del blog no es inventado ni copiado: son adaptaciones en español de reportajes verificados de BBC News y WIRED (diciembre de 2026). Cada artículo enlaza a la fuente original, marca las citas traducidas y aclara que no reproduce el texto íntegro. Las cifras se atribuyen a la publicación citada.
+- Las portadas son ilustraciones editoriales originales creadas para el sitio, no fotografías de prensa. Se versionan en `database/seeders/assets/blog/` y se importan a `media` mediante `BlogSeeder`; los créditos indican que son ilustraciones originales.
+- Los artículos adaptados no tienen autor persona: se deja `author_id` nulo para no atribuir a un profesional un texto que no escribió. La vista muestra «Redacción G.A. WEB LAB» y el JSON-LD usa la marca del sitio como `Organization`.
 
 ### AdSense y SEO
 

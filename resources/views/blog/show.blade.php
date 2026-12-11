@@ -124,7 +124,7 @@
                 </p>
 
                 <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-500">
-                    <span class="font-medium text-slate-700">{{ $authorName ?: $site['display_name'] }}</span>
+                    <span class="font-medium text-slate-700">{{ $authorName ?: 'Redacción '.$site['brand'] }}</span>
                     @if ($post->published_at)
                         <span aria-hidden="true">·</span>
                         <time datetime="{{ $post->published_at->toDateString() }}">{{ $post->published_at->translatedFormat('d M Y') }}</time>
