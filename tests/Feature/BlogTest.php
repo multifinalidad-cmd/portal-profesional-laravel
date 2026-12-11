@@ -204,6 +204,20 @@ class BlogTest extends TestCase
             ->assertSee('Ver todos los artículos');
     }
 
+    public function test_post_detail_uses_seo_title_and_description(): void
+    {
+        $post = $this->makePost([
+            'slug' => 'articulo-con-seo',
+            'seo_title' => 'Título SEO del artículo',
+            'seo_description' => 'Descripción SEO del artículo para buscadores.',
+        ]);
+
+        $this->get(route('blog.show', $post))
+            ->assertOk()
+            ->assertSee('<title>Título SEO del artículo', false)
+            ->assertSee('<meta name="description" content="Descripción SEO del artículo para buscadores.">', false);
+    }
+
     public function test_related_posts_prefer_the_same_category(): void
     {
         $category = PostCategory::query()->create([

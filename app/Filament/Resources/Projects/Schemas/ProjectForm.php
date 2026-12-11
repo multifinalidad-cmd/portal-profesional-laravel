@@ -123,10 +123,12 @@ class ProjectForm
                     ->schema([
                         TextInput::make('seo_title')
                             ->label('Título para buscadores')
+                            ->helperText('Recomendado: 50–60 caracteres, con la palabra clave al inicio.')
                             ->maxLength(200)
                             ->columnSpanFull(),
                         Textarea::make('seo_description')
                             ->label('Descripción para buscadores')
+                            ->helperText('Recomendado: 140–160 caracteres; resume el valor del proyecto sin repetir el título.')
                             ->rows(3)
                             ->maxLength(300)
                             ->columnSpanFull(),

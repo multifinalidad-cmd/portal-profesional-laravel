@@ -146,6 +146,10 @@
 - No se publican bloques de anuncios hasta tener contenido real, aprobación de Google, política de privacidad/consentimiento y CSP revisada.
 - Los datos estructurados se construyen solo con contenido del CMS: `ProfessionalService` + `WebSite` + `FAQPage` en el inicio, `ContactPage` + `BreadcrumbList` en el cotizador, `Person` + `ProfilePage` en el perfil publicado, `BlogPosting` + `BreadcrumbList` en los artículos y `WebPage` + `BreadcrumbList` en las páginas dinámicas. El `FAQPage` se omite si no hay preguntas con respuesta.
 - La indexación permanece desactivada (`indexable = false`) hasta revisar el contenido real; los metadatos, canonical, `hreflang` y JSON-LD quedan listos para ese momento.
+- Todo contenido nuevo se redacta con SEO desde el origen: `seo_title` de 50–60 caracteres con la palabra clave al inicio y `seo_description` de 140–160 caracteres que resuma el valor sin repetir el título. Los campos del panel muestran esa recomendación; si faltan, la vista usa el título y el extracto como respaldo, pero no es el modo esperado para contenido nuevo.
+- La estructura editorial es parte del SEO: un solo `h1`, secciones `h2` cada dos o cuatro párrafos, respuesta directa en el primer párrafo, enlaces internos o a fuentes autorizadas, `alt` descriptivo en la portada y slug corto. No se rellena con palabras clave ni se inventan datos para posicionar.
+- Cuando el contenido es una adaptación de otro medio se enlaza la fuente, se marcan las citas traducidas y se evita reproducir el texto original; el valor SEO está en el contexto propio, no en copiar.
+- **Gobernanza del contenido:** todo lo que se publica en el front se crea, edita y despublica desde Filament. Artículos y proyectos tienen estado borrador/publicado; servicios y páginas, estado; el perfil, `is_published`; secciones, bloques, menús y categorías, visibilidad. No se introduce contenido editorial nuevo directamente en Blade, para que pueda retirarse sin tocar código.
 
 ## Git y despliegue
 

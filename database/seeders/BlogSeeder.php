@@ -71,6 +71,8 @@ class BlogSeeder extends Seeder
                 'slug' => 'anthropic-refuerza-controles-claude-criptografia',
                 'title' => 'Anthropic refuerza los controles de Claude frente a un uso ofensivo de la criptografía',
                 'excerpt' => 'La empresa amplió las salvaguardas de sus modelos para evitar que ayuden a vulnerar sistemas críticos. La advertencia de la NSA y el debate sobre transparencia marcan la discusión.',
+                'seo_title' => 'Anthropic refuerza los controles criptográficos de Claude',
+                'seo_description' => 'Anthropic amplió las salvaguardas de Claude Fable 5.2, Opus 5.5 y Mythos 5.2 para evitar usos ofensivos de la criptografía tras la alerta de la NSA.',
                 'published_at' => '2026-12-09 13:08:00',
                 'is_featured' => false,
                 'cover' => [
@@ -112,6 +114,8 @@ HTML,
                 'slug' => 'australia-derechos-de-autor-ia-artistas',
                 'title' => 'Australia debate sus leyes de autor para entrenar IA y los artistas se movilizan',
                 'excerpt' => 'El gobierno evalúa dos modelos que facilitarían el entrenamiento de modelos con obras protegidas. Artistas como Elton John y Paul Kelly advierten sobre el impacto global.',
+                'seo_title' => 'Australia debate derechos de autor para entrenar IA',
+                'seo_description' => 'Australia evalúa un fondo y acuerdos por cuota para entrenar IA con obras protegidas. Artistas como Elton John y Paul Kelly advierten por el impacto global.',
                 'published_at' => '2026-12-10 19:28:00',
                 'is_featured' => true,
                 'cover' => [
@@ -152,6 +156,8 @@ HTML,
                 'slug' => 'openai-consumo-agua-energia-usuarios-intensivos',
                 'title' => 'La factura ambiental de la IA: pocas consultas explican buena parte del consumo',
                 'excerpt' => 'Un informe de OpenAI desglosa agua y energía por tipo de consulta. La mediana gasta una gota; el 10 % más intensivo, hasta 500 veces más. La empresa aún no publica su impacto total.',
+                'seo_title' => 'Consumo de agua y energía de la IA: informe de OpenAI',
+                'seo_description' => 'OpenAI desglosa el agua y la energía por consulta: la mediana usa 0,002 ml y el percentil 90 hasta 500 veces más. El impacto total de la IA aún no se publica.',
                 'published_at' => '2026-12-09 21:00:00',
                 'is_featured' => false,
                 'cover' => [
@@ -209,12 +215,21 @@ HTML,
                     'post_category_id' => $category->getKey(),
                     'title' => $data['title'],
                     'excerpt' => $data['excerpt'],
+                    'seo_title' => $data['seo_title'],
+                    'seo_description' => $data['seo_description'],
                     'body' => $data['body'],
                     'status' => PostStatus::Published->value,
                     'published_at' => $data['published_at'],
                     'is_featured' => $data['is_featured'],
                 ],
             );
+
+            if (blank($post->seo_title) || blank($post->seo_description)) {
+                $post->forceFill([
+                    'seo_title' => $post->seo_title ?: $data['seo_title'],
+                    'seo_description' => $post->seo_description ?: $data['seo_description'],
+                ])->save();
+            }
 
             if ($post->cover_media_id === null) {
                 $media = $this->importCover($data['cover']);

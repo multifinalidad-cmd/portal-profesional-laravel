@@ -164,6 +164,18 @@ class ProjectSeeder extends Seeder
                 'featured' => false,
                 'sort_order' => 10,
             ],
+            [
+                'slug' => 'ietalagallera',
+                'title' => 'I.E. Técnico Agropecuario La Gallera',
+                'category' => 'educacion-y-formacion',
+                'summary' => 'Sitio institucional de la I.E. Técnico Agropecuario La Gallera, en el corregimiento La Gallera (Sincelejo), con información académica, proyectos, publicaciones y canales de atención.',
+                'description' => 'El sitio de la Institución Educativa Técnico Agropecuario La Gallera reúne la información institucional y académica para estudiantes, familias y comunidad. Incluye reseña histórica, himno, valores, sedes, proyectos institucionales, publicaciones y noticias, además de contratación, comunidad educativa y canales de contacto. La institución está ubicada en el corregimiento La Gallera, en Sincelejo (Sucre), y su reconocimiento oficial consta en la resolución 3442 del 24 de septiembre de 2014 de la Secretaría de Educación de Sincelejo.',
+                'website_url' => 'https://ietalagallera.edu.co/',
+                'featured' => false,
+                'sort_order' => 11,
+                'seo_title' => 'I.E. Técnico Agropecuario La Gallera, Sincelejo',
+                'seo_description' => 'Sitio institucional de la I.E. Técnico Agropecuario La Gallera, en Sincelejo: reseña histórica, valores, sedes, proyectos, publicaciones y contacto.',
+            ],
         ];
 
         foreach ($projects as $data) {
@@ -175,6 +187,8 @@ class ProjectSeeder extends Seeder
                     'summary' => $data['summary'],
                     'description' => $data['description'],
                     'website_url' => $data['website_url'],
+                    'seo_title' => $data['seo_title'] ?? null,
+                    'seo_description' => $data['seo_description'] ?? null,
                     'is_featured' => $data['featured'],
                     'sort_order' => $data['sort_order'],
                     'status' => ProjectStatus::Published,

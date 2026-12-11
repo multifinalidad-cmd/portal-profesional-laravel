@@ -6,7 +6,7 @@
 
 **E0, E1 y E2 implementadas; E3 completa y E4 en curso con el blog.** El portal público ya consume identidad, navegación, inicio, perfil, portafolio, catálogo de servicios, páginas dinámicas y blog desde el CMS; la biblioteca multimedia es reutilizable y el sitio sigue en modo placeholder cuando no existe contenido real verificado.
 
-El portafolio `/proyectos` y su detalle están implementados con 10 proyectos reales revisados. El catálogo `/servicios` y su detalle están implementados con 6 servicios y 3 categorías, editables desde el CMS. El módulo de páginas dinámicas ya está operativo para crear contenido desde el CMS en rutas propias, con bloques de texto, listas, imágenes, columnas, destacados, llamadas a la acción, preguntas frecuentes y galerías. El blog `/blog` y el detalle `/blog/{slug}` ya están implementados con categorías, etiquetas, portada, extracto, editor enriquecido saneado, relacionados, búsqueda, fechas y programación. El blog publica tres artículos de actualidad sobre IA adaptados de reportajes verificados de BBC News y WIRED, con enlace a la fuente y portadas ilustradas originales. La notificación por correo de las cotizaciones sigue pendiente.
+El portafolio `/proyectos` y su detalle están implementados con 11 proyectos reales revisados. El catálogo `/servicios` y su detalle están implementados con 6 servicios y 3 categorías, editables desde el CMS. El módulo de páginas dinámicas ya está operativo para crear contenido desde el CMS en rutas propias, con bloques de texto, listas, imágenes, columnas, destacados, llamadas a la acción, preguntas frecuentes y galerías. El blog `/blog` y el detalle `/blog/{slug}` ya están implementados con categorías, etiquetas, portada, extracto, editor enriquecido saneado, relacionados, búsqueda, fechas y programación. El blog publica tres artículos de actualidad sobre IA adaptados de reportajes verificados de BBC News y WIRED, con enlace a la fuente y portadas ilustradas originales. La notificación por correo de las cotizaciones sigue pendiente.
 
 ## Entorno verificado (E0)
 
@@ -107,7 +107,7 @@ El portafolio `/proyectos` y su detalle están implementados con 10 proyectos re
 - El inicio muestra hasta ocho proyectos publicados en un carrusel horizontal con desplazamiento suave, botones anterior/siguiente, ajuste por tarjeta y autoplay de 5 segundos con botón de pausa/reanudar. El avance se detiene al pasar el cursor, al enfocar un control, al ocultarse la pestaña y cuando el sistema pide movimiento reducido. Los tres primeros destacados alimentan el JSON-LD; el resto queda disponible al desplazar y en el portafolio completo.
 - Categorías y proyectos editables en **Contenido → Categorías de proyectos** y **Contenido → Proyectos**: título, slug, categoría, resumen, descripción, captura desde multimedia, sitio web, estado, fecha, destacado, orden, cliente con permiso explícito y SEO.
 - `problem`, `solution`, `scope`, `results` y `technologies` son opcionales y quedan vacíos: no hay información verificada para completarlos.
-- Contenido inicial sembrado con 10 sitios revisados y activos: Hotel Malibú, Festy, CODECTI Córdoba, VisitsSucre, CODECTI Sucre, Jahir Pérez, Congresos Edutlán, ANEICCUS, Bachué y Festival Porro Jazz. Las descripciones se tomaron del propio sitio; no se afirman tecnologías, clientes, métricas ni resultados.
+- Contenido inicial sembrado con 11 sitios revisados y activos: Hotel Malibú, Festy, CODECTI Córdoba, VisitsSucre, CODECTI Sucre, Jahir Pérez, Congresos Edutlán, ANEICCUS, Bachué, Festival Porro Jazz e I.E. Técnico Agropecuario La Gallera. Las descripciones se tomaron del propio sitio; no se afirman tecnologías, clientes, métricas ni resultados.
 - Las capturas se importaron a la biblioteca multimedia (`media`) como archivos privados con variantes WebP; no se enlazan desde `public/`.
 - `aportapaz.com` se excluyó del portafolio porque devuelve HTTP 500 y una página en blanco; no se publicó una captura ni contenido no verificable.
 
@@ -158,6 +158,9 @@ El portafolio `/proyectos` y su detalle están implementados con 10 proyectos re
 - La búsqueda del blog se marca `noindex, follow` porque los resultados internos no aportan valor de indexación y pueden duplicar el listado principal.
 - El FAQPage se emite únicamente cuando la sección FAQ está visible y tiene preguntas con respuesta.
 - `noindex, nofollow` global mientras `indexable` esté desactivado; el perfil no publicado usa `noindex, follow`. La optimización está lista, pero la indexación sigue apagada hasta revisar el contenido real.
+- Todo contenido nuevo se redacta con SEO desde el origen: `seo_title` de 50–60 caracteres (palabra clave al inicio) y `seo_description` de 140–160 caracteres que resuma el valor sin repetir el título. Los campos muestran esa recomendación en el panel; los artículos y el proyecto nuevos ya cumplen esas medidas.
+- Cada artículo mantiene un solo `h1` (el título), secciones `h2` cada dos o cuatro párrafos, enlaces internos o fuentes autorizadas, un `alt` descriptivo en la portada y un slug corto con la keyword. Los datos estructurados, canonical y Open Graph se generan desde el CMS.
+- Todo lo visible en el front se edita y se despublica desde Filament: artículos y proyectos con estado borrador/publicado, servicios y páginas con estado, perfil con `is_published`, y secciones, bloques, menús y categorías con visibilidad. No se añade contenido editorial nuevo directamente en Blade.
 - Lighthouse del inicio, `/cotizar`, `/proyectos`, `/servicios` y sus detalles: **Accesibilidad 100, Buenas prácticas 100, SEO 100**.
 
 ### Google AdSense (preparado, desactivado)
@@ -177,7 +180,7 @@ El portafolio `/proyectos` y su detalle están implementados con 10 proyectos re
 - PDFs servidos como `attachment` con `X-Robots-Tag: noindex, nofollow`.
 - Eliminación bloqueada cuando el archivo está referenciado por configuración, perfil, proyecto, servicio, página o portada de artículo.
 - Logotipo de marca importado y asignado a los fondos claro y oscuro.
-- Capturas de los 10 proyectos importadas como archivos privados con sus variantes WebP.
+- Capturas de los 11 proyectos importadas como archivos privados con sus variantes WebP.
 
 ### Accesibilidad, SEO y pruebas
 
@@ -218,7 +221,7 @@ Cobertura actual:
 ## Bloqueos y limitaciones
 
 - **MySQL no está instalado** en el equipo local. Todo el desarrollo local usa SQLite; MySQL queda documentado como destino de producción.
-- **Contenido real del perfil, portafolio y servicios**: el perfil publica solo la trayectoria profesional verificada de la hoja de vida; el portafolio publica 10 sitios revisados y el catálogo publica 6 servicios. Faltan la foto profesional y la decisión sobre publicar el CV descargable. Clientes, testimonios y métricas siguen sin contenido; no se inventan.
+- **Contenido real del perfil, portafolio y servicios**: el perfil publica solo la trayectoria profesional verificada de la hoja de vida; el portafolio publica 11 sitios revisados y el catálogo publica 6 servicios. Faltan la foto profesional y la decisión sobre publicar el CV descargable. Clientes, testimonios y métricas siguen sin contenido; no se inventan.
 - **`aportapaz.com` no está activo**: devuelve HTTP 500 y una página en blanco. Se excluyó del portafolio hasta que el sitio responda y su contenido pueda revisarse.
 - **Datos de contacto de ejemplo** (`contacto@ejemplo.com`, `+57 300 000 0000`, WhatsApp `573000000000`): son marcadores visibles en el pie y en el cotizador hasta que se reemplacen por los datos reales desde `Identidad`.
 - **Cotizador sin notificación por correo**: las solicitudes se guardan en el panel, pero no se envía aviso hasta configurar SMTP y una notificación.

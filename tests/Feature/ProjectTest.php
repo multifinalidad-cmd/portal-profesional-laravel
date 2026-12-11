@@ -84,6 +84,20 @@ class ProjectTest extends TestCase
         $this->get(route('projects.show', $draft))->assertNotFound();
     }
 
+    public function test_project_detail_uses_seo_title_and_description(): void
+    {
+        $project = $this->project([
+            'slug' => 'proyecto-con-seo',
+            'seo_title' => 'Proyecto con SEO',
+            'seo_description' => 'Descripción SEO del proyecto.',
+        ]);
+
+        $this->get(route('projects.show', $project))
+            ->assertOk()
+            ->assertSee('<title>Proyecto con SEO', false)
+            ->assertSee('<meta name="description" content="Descripción SEO del proyecto.">', false);
+    }
+
     public function test_projects_can_be_filtered_by_category(): void
     {
         $tourism = ProjectCategory::query()->create([
