@@ -1,10 +1,10 @@
 # Estado del proyecto
 
-Última actualización: 2026-12-10
+Última actualización: 2026-12-11
 
 ## Etapa actual
 
-**E0, E1, E2 y E3 implementadas; E4 completa con blog, sitemap, robots y redirecciones.** El portal público ya consume identidad, navegación, inicio, perfil, portafolio, catálogo de servicios, páginas dinámicas y blog desde el CMS; la biblioteca multimedia es reutilizable y el sitio sigue en modo placeholder cuando no existe contenido real verificado.
+**E0, E1, E2 y E3 implementadas; E4 completa con blog, sitemap, robots y redirecciones; E5 en curso con consentimiento de cookies, páginas legales y CSP.** El portal público ya consume identidad, navegación, inicio, perfil, portafolio, catálogo de servicios, páginas dinámicas y blog desde el CMS; la biblioteca multimedia es reutilizable y el sitio sigue en modo placeholder cuando no existe contenido real verificado.
 
 El portafolio `/proyectos` y su detalle están implementados con 11 proyectos reales revisados. El catálogo `/servicios` y su detalle están implementados con 6 servicios y 3 categorías, editables desde el CMS. El módulo de páginas dinámicas ya está operativo para crear contenido desde el CMS en rutas propias, con bloques de texto, listas, imágenes, columnas, destacados, llamadas a la acción, preguntas frecuentes y galerías. El blog `/blog` y el detalle `/blog/{slug}` ya están implementados con categorías, etiquetas, portada, extracto, editor enriquecido saneado, relacionados, búsqueda, fechas y programación. El blog publica tres artículos de actualidad sobre IA adaptados de reportajes verificados de BBC News y WIRED, con enlace a la fuente y portadas ilustradas originales. La capa SEO de E4 está cerrada: `robots.txt` dinámico según `indexable`, sitemap XML con solo URLs publicadas y redirecciones administrables desde el panel. La notificación por correo de las cotizaciones sigue pendiente.
 
@@ -166,11 +166,20 @@ El portafolio `/proyectos` y su detalle están implementados con 11 proyectos re
 - Todo lo visible en el front se edita y se despublica desde Filament: artículos y proyectos con estado borrador/publicado, servicios y páginas con estado, perfil con `is_published`, y secciones, bloques, menús y categorías con visibilidad. No se añade contenido editorial nuevo directamente en Blade.
 - Lighthouse del inicio, `/cotizar`, `/proyectos`, `/servicios` y sus detalles: **Accesibilidad 100, Buenas prácticas 100, SEO 100**.
 
+### Privacidad, cookies y CSP (E5, en curso)
+
+- Aviso de consentimiento común a todo el sitio (`x-site.cookie-banner`): aceptar todas, solo necesarias o preferencias por categoría. La decisión se guarda 180 días en la cookie `cookie_consent` y puede cambiarse desde «Preferencias de cookies» en el pie.
+- La analítica GA4 (`config/analytics.php`) y AdSense se cargan **solo después** del consentimiento correspondiente. Mientras no haya servicios opcionales configurados, el aviso no aparece y solo se usan cookies necesarias.
+- La retirada del consentimiento de analítica activa `ga-disable-*` en la misma página; en la siguiente visita los scripts opcionales ya no se solicitan.
+- Páginas legales creadas como **borrador** mediante `LegalPageSeeder` (idempotente): privacidad, cookies y términos, con bloques editables y SEO de 50-60/140-160 caracteres. Se enlazan desde el pie solo al publicarlas; el formulario de cotización enlaza la política de privacidad cuando está publicada.
+- CSP en las páginas públicas desde `SecurityHeaders`: `default-src 'self'`, `object-src 'none'`, `frame-ancestors 'self'`, `base-uri 'self'`, `form-action 'self'` y orígenes de Google solo si la analítica o AdSense están habilitados. El panel y Livewire quedan excluidos. `CSP_REPORT_ONLY=true` permite observar antes de aplicar.
+- La política admite scripts y estilos en línea porque las vistas incluyen JSON-LD, estilos críticos y Alpine. La migración a nonces queda documentada como pendiente.
+
 ### Google AdSense (preparado, desactivado)
 
 - Configuración por entorno en `config/adsense.php`: `ADSENSE_ENABLED`, `ADSENSE_CLIENT` y `ADSENSE_AUTO_ADS`.
-- El script de AdSense y la meta de verificación solo se cargan si `ADSENSE_ENABLED=true` y hay un ID de editor. `/ads.txt` responde 404 mientras esté desactivado.
-- No se incluyen bloques de anuncios en el contenido porque todavía no hay contenido indexable ni aprobación. La activación requiere contenido real, sitio indexable, política de privacidad/consentimiento y revisión de CSP.
+- La meta de verificación solo se inyecta si `ADSENSE_ENABLED=true` y hay un ID válido; `/ads.txt` responde 404 mientras esté desactivado. El script externo lo carga el navegador después del consentimiento de publicidad.
+- No se incluyen bloques de anuncios en el contenido porque todavía no hay contenido indexable ni aprobación. La activación requiere contenido real, sitio indexable, páginas legales publicadas y CSP validada en un navegador real.
 - El ID de editor no se guarda en el CMS: es infraestructura y se define en `.env`.
 
 ### Multimedia
@@ -193,7 +202,7 @@ El portafolio `/proyectos` y su detalle están implementados con 11 proyectos re
 - Lighthouse sobre `/servicios`, el detalle de servicio y el filtro por categoría: **Accesibilidad 100, Buenas prácticas 100, SEO 100**.
 - Panel de administración: **Accesibilidad 100** tras ajustar el tono 600 del color primario para contraste AA.
 - `noindex, nofollow` global mientras `indexable` esté desactivado; `noindex, follow` en el perfil no publicado.
-- Pruebas automatizadas: **102 pruebas, 424 aserciones, todas pasando**.
+- Pruebas automatizadas: **111 pruebas, 471 aserciones, todas pasando**.
 
 ## Pruebas ejecutadas
 
@@ -201,7 +210,7 @@ El portafolio `/proyectos` y su detalle están implementados con 11 proyectos re
 php artisan test
 ```
 
-Resultado real: `Tests: 102 passed (424 assertions)`.
+Resultado real: `Tests: 111 passed (471 assertions)`.
 
 Cobertura actual:
 
@@ -216,7 +225,9 @@ Cobertura actual:
 - Servicios: listado público solo de publicados, detalle con beneficios y alcance, 404 de borradores, filtro por categoría, destacados en el inicio, escape de XSS, `Service` en JSON-LD y bloqueo de borrado de la imagen en uso.
 - Páginas dinámicas: publicación condicionada, 404 de borradores y fechas futuras, render de bloques en orden, bloques ocultos, bloques de columnas, FAQ y galería, escape de XSS, descarte de CTA inseguros, slugs reservados, ausencia de colisiones con rutas existentes, creación de bloques desde Livewire y bloqueo de borrado de la imagen en uso.
 - Blog: listado solo de publicados, 404 de borradores y programados antes de su fecha, publicación al vencer la fecha, filtros por categoría y etiqueta, búsqueda con `noindex`, sanitización del HTML al guardar y al renderizar, rechazo de slugs reservados, artículos recientes en el inicio y relacionados por categoría.
-- AdSense: apagado por defecto, carga condicional del script y publicación de `ads.txt` solo con configuración válida.
+- AdSense: apagado por defecto, carga solo tras el consentimiento de publicidad, validación del ID de editor y publicación de `ads.txt` solo con configuración válida.
+- Privacidad y cookies: aviso de consentimiento, preferencias desde el pie, scripts opcionales fuera del HTML inicial, páginas legales enlazadas solo al publicarse y enlace a la política desde el cotizador.
+- CSP: cabecera en páginas públicas, orígenes de Google condicionados a la configuración, exclusión del panel y desactivación por entorno.
 - SEO: datos estructurados de inicio, cotizador y perfil publicado; canonical del cotizador.
 - Sitemap y robots: solo URLs publicadas y canónicas en `/sitemap.xml`, exclusión de borradores y búsquedas, XML válido, `robots.txt` bloqueado o abierto según `indexable` y sitemap declarado al activar la indexación.
 - Redirecciones: 301 aplicada solo a URLs inexistentes, prioridad de las rutas activas, normalización de rutas, rechazo de destinos externos y de bucles, aplanado de cadenas, 404 para redirecciones inactivas, creación automática al cambiar el slug y acceso restringido a administradores.
@@ -230,22 +241,22 @@ Cobertura actual:
 - **`aportapaz.com` no está activo**: devuelve HTTP 500 y una página en blanco. Se excluyó del portafolio hasta que el sitio responda y su contenido pueda revisarse.
 - **Datos de contacto de ejemplo** (`contacto@ejemplo.com`, `+57 300 000 0000`, WhatsApp `573000000000`): son marcadores visibles en el pie y en el cotizador hasta que se reemplacen por los datos reales desde `Identidad`.
 - **Cotizador sin notificación por correo**: las solicitudes se guardan en el panel, pero no se envía aviso hasta configurar SMTP y una notificación.
-- **AdSense desactivado**: falta aprobación de Google, contenido indexable, política de privacidad/consentimiento y ajuste de CSP. El código queda preparado, no activo.
+- **AdSense desactivado**: falta aprobación de Google y contenido indexable. El consentimiento y la CSP ya están implementados; el código queda preparado, no activo.
 - **Cuenta administradora local creada** (`admin@portal.test`) solo para pruebas. La contraseña no se versiona y debe cambiarse; el MFA es opcional en local y se configurará al reactivar la exigencia.
 - **Assets del frontend compilados** con `npm run build`. `public/build` está excluido del repositorio; para desarrollo usar `npm run dev`.
 - **Servidor local verificado** en `http://127.0.0.1:8000`.
 - **MFA desactivado temporalmente en local** por petición del usuario. En producción/staging sigue siendo obligatorio; debe validarse el flujo y reactivarse antes de desplegar.
-- **CSP** aún no se aplica: debe diseñarse con las integraciones permitidas (Filament, analítica y AdSense futuro) para no romper el panel.
+- **CSP aplicada en páginas públicas** con scripts/estilos en línea permitidos. La migración a nonces y la revisión del panel Filament quedan pendientes antes de producción.
 - El correo usa `MAIL_MAILER=log`; no hay SMTP configurado.
 - El blog publica tres adaptaciones de noticias con atribución y enlace a la fuente. Antes de activar la indexación hay que revisar los textos, confirmar que los enlaces siguen vigentes y definir una política editorial para futuras adaptaciones.
-- Las páginas dinámicas están operativas, pero no tienen contenido público: falta redactar y publicar las páginas reales (por ejemplo, avisos legales) desde el CMS.
+- Las páginas legales están redactadas y cargadas como **borrador**. Publicarlas requiere revisión legal y confirmar el responsable del tratamiento y los canales de contacto reales; mientras tanto no se enlazan desde el pie.
 - Las capturas del portafolio son imágenes estáticas tomadas el 2026-12-03; si un sitio cambia, la captura debe reemplazarse desde **Proyectos**.
 
 ## Próximos pasos (no iniciados)
 
 1. E3: notificación por correo de las cotizaciones (requiere SMTP y decisión sobre destinatarios).
 2. Revisar el contenido del blog y del resto del sitio antes de activar `indexable`; después declarar el sitemap en Search Console.
-3. Crear política de privacidad y definir consentimiento de cookies antes de activar AdSense.
+3. Revisar legalmente y publicar las páginas de privacidad, cookies y términos; confirmar el responsable del tratamiento y los datos de contacto reales.
 4. Validar el flujo MFA en navegador y reactivar su obligatoriedad antes de producción.
-5. Definir la política CSP antes de producción.
+5. Revisar la CSP en un navegador real, decidir si se activa GA4 y, si se requiere, migrar a nonces y validar el panel Filament.
 6. Confirmar si `aportapaz.com` se recupera para incorporarlo al portafolio.

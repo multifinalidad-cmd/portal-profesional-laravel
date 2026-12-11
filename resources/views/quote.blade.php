@@ -267,7 +267,17 @@
                                 class="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-accent-600 focus:ring-2 focus:ring-accent-600"
                                 @if ($errors->has('privacy')) aria-invalid="true" aria-describedby="privacy-error" @endif
                             >
-                            <span>Acepto el tratamiento de mis datos para recibir respuesta a esta solicitud. No se usarán para otros fines.</span>
+                            <span>
+                                Acepto el tratamiento de mis datos para recibir respuesta a esta solicitud. No se usarán para otros fines.
+                                @php
+                                    $privacyPage = collect($site['legal_pages'])->firstWhere('slug', 'politica-de-privacidad');
+                                @endphp
+                                @if ($privacyPage)
+                                    <a href="{{ $privacyPage['url'] }}" class="font-medium text-accent-700 underline underline-offset-2 hover:text-accent-600">
+                                        Leer la política de privacidad
+                                    </a>.
+                                @endif
+                            </span>
                         </label>
                         @error('privacy')
                             <p id="privacy-error" class="mt-2 text-xs font-medium text-red-700">{{ $message }}</p>

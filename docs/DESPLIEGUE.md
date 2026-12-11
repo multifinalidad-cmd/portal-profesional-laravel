@@ -67,6 +67,8 @@ npm run dev
    - `SESSION_DRIVER=database`, `SESSION_ENCRYPT=true`, `SESSION_SECURE_COOKIE=true`
    - `MAIL_*` con SMTP real
    - `ADSENSE_ENABLED=false`, `ADSENSE_CLIENT=` y `ADSENSE_AUTO_ADS=false` hasta tener aprobación y contenido publicable
+   - `ANALYTICS_ENABLED=false` y `ANALYTICS_GA4_ID=` salvo que se active GA4 con consentimiento
+   - `CSP_ENABLED=true`, `CSP_REPORT_ONLY=false` y `CSP_REPORT_URI=` (usar report-only para observar bloqueos antes de aplicar)
 3. Ejecutar:
 
 ```bash
@@ -99,6 +101,13 @@ php artisan view:cache
    - Subir logotipo claro/oscuro, favicon e imagen Open Graph.
    - Revisar menús, redes y secciones del inicio.
    - Mantener `indexable` desactivado hasta que el contenido esté verificado.
+8. Cargar y revisar las páginas legales (quedan en borrador):
+
+```bash
+php artisan db:seed --class=LegalPageSeeder
+```
+
+Revisar privacidad, cookies y términos en el panel, confirmar el responsable del tratamiento y publicarlas. El pie las enlaza solo cuando están publicadas.
 
 ## Checklist de seguridad antes de publicar
 
@@ -111,12 +120,13 @@ php artisan view:cache
 - [ ] Copias de seguridad de base de datos y de `storage/app/private/media`, fuera de `public/`.
 - [ ] Restauración de respaldo probada.
 - [ ] Dependencias revisadas (`composer audit`, `npm audit`).
-- [ ] CSP definida y probada con Filament y las integraciones permitidas.
+- [ ] CSP revisada en un navegador real con Filament y, si se activan, GA4/AdSense; sin errores en consola. Si se migra a nonces, actualizar las vistas y las pruebas.
 - [ ] Contenido real verificado (perfil, portafolio, servicios y textos); solo entonces activar `indexable`.
 - [ ] Sitemap y `robots.txt` revisados: `/robots.txt` responde `Disallow: /` mientras `indexable` esté apagado y, al activarlo, declara `Sitemap: https://dominio/sitemap.xml`; `/sitemap.xml` devuelve XML válido con solo URLs publicadas y sin `127.0.0.1`.
 - [ ] Sitemap declarado en Search Console después de activar la indexación.
 - [ ] Redirecciones revisadas en **Configuración → Redirecciones** (sin bucles, sin cadenas y sin rutas que hoy existan).
-- [ ] Aviso de privacidad y cookies revisados legalmente (E5).
+- [ ] Páginas de privacidad, cookies y términos revisadas y publicadas desde el CMS; enlazadas en el pie y en el cotizador.
+- [ ] `cookie_consent` funciona: aceptar, rechazar y cambiar preferencias; GA4/AdSense no se cargan antes del consentimiento.
 - [ ] `ADSENSE_ENABLED` desactivado o, si se va a activar, ID de editor aprobado, `ads.txt` público y CSP/consentimiento revisados.
 - [ ] Buzón o proceso definido para responder las solicitudes de `/cotizar` (hoy solo se guardan en el panel).
 
@@ -133,4 +143,6 @@ La autenticación se gestiona con Git Credential Manager. No se deben incluir to
 - No hay MySQL instalado en el equipo de desarrollo; las pruebas locales se ejecutan con SQLite.
 - No se ha desplegado en ningún servidor ni contratado servicio alguno.
 - El correo local usa el log (`storage/logs/laravel.log`).
+- Las páginas legales quedan en borrador hasta su revisión; el consentimiento de cookies ya está operativo aunque no haya servicios opcionales activos.
+- La CSP puede bloquear el servidor de desarrollo de Vite (`npm run dev`), que sirve los assets desde otro origen. El flujo documentado usa `npm run build`; para desarrollo con HMR, definir `CSP_ENABLED=false` en `.env`.
 - La biblioteca multimedia usa el disco local; un despliegue multi-servidor requerirá un disco compartido (S3 u otro) y ajustar `MediaController`.

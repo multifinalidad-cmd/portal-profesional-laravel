@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Media;
 use App\Models\User;
 use App\Support\MediaService;
 use App\Support\SiteSettings;

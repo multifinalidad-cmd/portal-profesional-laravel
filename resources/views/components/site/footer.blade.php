@@ -108,13 +108,32 @@
             </div>
         </div>
 
-        <div class="mt-12 flex flex-col gap-3 border-t border-slate-200 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+        <div class="mt-12 flex flex-col gap-4 border-t border-slate-200 pt-6 text-xs text-slate-500 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <p>
                 © {{ $year }} {{ $site['display_name'] }}. Todos los derechos reservados.
                 @if (filled($site['footer_text']))
                     <span class="block pt-1">{{ $site['footer_text'] }}</span>
                 @endif
             </p>
+
+            <nav aria-label="Información legal" class="flex flex-wrap items-center gap-x-5 gap-y-2">
+                @foreach ($site['legal_pages'] as $legalPage)
+                    <a
+                        href="{{ $legalPage['url'] }}"
+                        class="text-slate-600 transition hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600"
+                    >
+                        {{ $legalPage['title'] }}
+                    </a>
+                @endforeach
+                <button
+                    type="button"
+                    data-open-cookie-preferences
+                    class="text-slate-600 transition hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600"
+                >
+                    Preferencias de cookies
+                </button>
+            </nav>
+
             <p class="flex items-center gap-1.5">
                 <x-ui.icon name="code" :size="14" />
                 Hecho con Laravel y Filament

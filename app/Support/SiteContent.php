@@ -7,12 +7,24 @@ use App\Models\HomeBlock;
 use App\Models\HomeSection;
 use App\Models\Media;
 use App\Models\Menu;
+use App\Models\Page;
 use App\Models\Profile;
 use App\Models\SocialLink;
 use Illuminate\Support\Facades\Route;
 
 final class SiteContent
 {
+    /**
+     * Páginas legales que se enlazan desde el pie cuando están publicadas.
+     *
+     * @var array<int, string>
+     */
+    private const LEGAL_SLUGS = [
+        'politica-de-privacidad',
+        'politica-de-cookies',
+        'terminos-y-condiciones',
+    ];
+
     /**
      * @var array<string, mixed>|null
      */
@@ -94,6 +106,7 @@ final class SiteContent
             'profile' => $profile,
             'menus' => $this->menus(),
             'socials' => $this->socials(),
+            'legal_pages' => $this->legalPages(),
             'whatsapp_url' => $whatsappUrl,
             'phone_href' => filled($settings['phone'] ?? null)
                 ? 'tel:'.preg_replace('/[^\d+]/', '', (string) $settings['phone'])
@@ -166,6 +179,29 @@ final class SiteContent
                 'external' => false,
                 'target' => '_self',
                 'children' => [],
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @return array<int, array{slug: string, title: string, url: string}>
+     */
+    private function legalPages(): array
+    {
+        $pages = Page::query()
+            ->published()
+            ->whereIn('slug', self::LEGAL_SLUGS)
+            ->get(['title', 'slug'])
+            ->keyBy('slug');
+
+        return collect(self::LEGAL_SLUGS)
+            ->map(fn (string $slug): ?Page => $pages->get($slug))
+            ->filter()
+            ->map(fn (Page $page): array => [
+                'slug' => $page->slug,
+                'title' => $page->title,
+                'url' => url('/'.$page->slug),
             ])
             ->values()
             ->all();

@@ -9,6 +9,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Carbon;
 
 class QuoteRequestForm
 {
@@ -55,12 +56,12 @@ class QuoteRequestForm
                             ->columnSpanFull(),
                         TextInput::make('created_at')
                             ->label('Recibida')
-                            ->formatStateUsing(fn ($state): string => filled($state) ? \Illuminate\Support\Carbon::parse($state)->timezone('America/Bogota')->format('d/m/Y H:i') : '')
+                            ->formatStateUsing(fn ($state): string => filled($state) ? Carbon::parse($state)->timezone('America/Bogota')->format('d/m/Y H:i') : '')
                             ->disabled()
                             ->dehydrated(false),
                         TextInput::make('privacy_accepted_at')
                             ->label('Consentimiento de datos')
-                            ->formatStateUsing(fn ($state): string => filled($state) ? \Illuminate\Support\Carbon::parse($state)->timezone('America/Bogota')->format('d/m/Y H:i') : '')
+                            ->formatStateUsing(fn ($state): string => filled($state) ? Carbon::parse($state)->timezone('America/Bogota')->format('d/m/Y H:i') : '')
                             ->disabled()
                             ->dehydrated(false),
                     ])

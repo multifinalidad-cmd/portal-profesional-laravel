@@ -158,3 +158,8 @@ summary::-webkit-details-marker {
 .post-body hr {
     border-color: var(--color-slate-200);
 }
+
+[x-cloak] {
+    display: none !important;
+}
+

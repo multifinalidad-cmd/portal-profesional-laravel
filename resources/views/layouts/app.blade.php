@@ -30,9 +30,25 @@
     <link rel="alternate" hreflang="x-default" href="{{ $canonicalUrl }}">
     <link rel="icon" href="{{ $faviconUrl }}" type="{{ $faviconType }}">
 
-    @if (config('adsense.enabled') && filled(config('adsense.client')))
+    @if (config('adsense.enabled') && preg_match('/^ca-pub-\d{10,20}$/', (string) config('adsense.client')) === 1)
         <meta name="google-adsense-account" content="{{ config('adsense.client') }}">
-        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ config('adsense.client') }}" crossorigin="anonymous"></script>
+    @endif
+
+    @php
+        $consentScripts = [];
+        $ga4Id = (string) config('analytics.ga4_id');
+
+        if (config('analytics.enabled') && preg_match('/^G-[A-Z0-9]{6,}$/', $ga4Id) === 1) {
+            $consentScripts['analytics'] = $ga4Id;
+        }
+
+        if (config('adsense.enabled') && preg_match('/^ca-pub-\d{10,20}$/', (string) config('adsense.client')) === 1) {
+            $consentScripts['ads'] = config('adsense.client');
+        }
+    @endphp
+
+    @if ($consentScripts !== [])
+        <script type="application/json" id="consent-scripts-config">@json($consentScripts)</script>
     @endif
 
     @stack('structured_data')
@@ -68,7 +84,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
     <noscript>
-        <style>[x-cloak] { display: block !important; }</style>
+        <style>[x-cloak]:not([data-js-only]) { display: block !important; }</style>
     </noscript>
 </head>
 <body class="min-h-screen bg-white text-slate-900 antialiased">
@@ -92,5 +108,6 @@
     </main>
 
     <x-site.footer />
+    <x-site.cookie-banner />
 </body>
 </html>

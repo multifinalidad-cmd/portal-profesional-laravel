@@ -17,7 +17,7 @@
 - **Sin registro público** ni cuentas demo. La primera cuenta se crea con `php artisan app:create-admin`.
 - Contraseñas mínimas de 12 caracteres al crear administradores.
 - Sesiones con `HttpOnly`, `SameSite=Lax`, cifrado de sesión en producción y `Secure` obligatorio bajo HTTPS.
-- Cabeceras de seguridad globales mediante `App\Http\Middleware\SecurityHeaders`. La CSP se pospone hasta conocer las integraciones permitidas.
+- Cabeceras de seguridad globales mediante `App\Http\Middleware\SecurityHeaders`, incluida una **CSP** en las páginas públicas. El panel y Livewire quedan fuera hasta revisar sus scripts; `CSP_ENABLED` y `CSP_REPORT_ONLY` permiten desactivarla u observar bloqueos. La política usa `default-src 'self'`, `object-src 'none'`, `frame-ancestors 'self'`, `base-uri 'self'` y `form-action 'self'`, y añade los orígenes de Google solo cuando la analítica o AdSense están configurados. Los scripts y estilos en línea siguen permitidos por el JSON-LD, los estilos críticos y Alpine; la migración a nonces está pendiente.
 - Enlaces externos (menús, redes, credenciales y CV) solo se aceptan con **HTTPS**. Las URL externas se abren con `rel="noopener noreferrer"`.
 
 ## Contenido y diseño
@@ -109,7 +109,7 @@
 - Las imágenes de los bloques usan `media_id` y las galerías guardan una lista de IDs en `settings.media_ids`; ambos casos bloquean el borrado del archivo mientras estén en uso.
 - Las CTA se validan en el panel y se vuelven a filtrar en la vista: solo se renderiza una ruta interna que empiece por `/` o una URL `https://`. Cualquier otro esquema se descarta.
 - El scope `published()` y las reglas de fecha son equivalentes a proyectos y servicios. Los borradores no aparecen ni se pueden solicitar por URL.
-- No se sembraron páginas legales ni textos de ejemplo: publicar contenido jurídico o institucional sin revisión sería inventar información.
+- Las páginas legales (privacidad, cookies y términos) se cargan con `LegalPageSeeder` como **borrador**, no publicadas: el contenido jurídico debe revisarse y el responsable del tratamiento y los canales de contacto deben ser reales antes de enlazarlas. El pie solo muestra las que estén publicadas y el cotizador enlaza la política de privacidad cuando existe. El seeder es idempotente y no sobrescribe ediciones hechas en el CMS.
 
 ### Proyectos (portafolio)
 
@@ -142,8 +142,9 @@
 ### AdSense y SEO
 
 - AdSense se configura **por entorno** (`ADSENSE_ENABLED`, `ADSENSE_CLIENT`, `ADSENSE_AUTO_ADS`) y no desde el CMS: el ID de editor es infraestructura y no debe quedar en la base de datos editable.
-- Desactivado por defecto. El script y la meta de verificación solo se inyectan con `ADSENSE_ENABLED=true` y un ID válido; `/ads.txt` responde `404` mientras esté apagado.
-- No se publican bloques de anuncios hasta tener contenido real, aprobación de Google, política de privacidad/consentimiento y CSP revisada.
+- Desactivado por defecto. La meta de verificación solo se inyecta con `ADSENSE_ENABLED=true` y un ID válido; `/ads.txt` responde `404` mientras esté apagado. El script externo **no** se incluye en el HTML: lo carga el navegador después del consentimiento de publicidad.
+- La analítica GA4 (`ANALYTICS_ENABLED`, `ANALYTICS_GA4_ID`) sigue el mismo criterio: configuración por entorno, apagada por defecto y carga solo con consentimiento. El consentimiento se guarda 180 días en `cookie_consent` y puede retirarse desde el pie; la retirada de analítica activa `ga-disable-*` en la misma página.
+- No se publican bloques de anuncios hasta tener contenido real, aprobación de Google, páginas legales revisadas y CSP validada en un navegador real.
 - Los datos estructurados se construyen solo con contenido del CMS: `ProfessionalService` + `WebSite` + `FAQPage` en el inicio, `ContactPage` + `BreadcrumbList` en el cotizador, `Person` + `ProfilePage` en el perfil publicado, `BlogPosting` + `BreadcrumbList` en los artículos y `WebPage` + `BreadcrumbList` en las páginas dinámicas. El `FAQPage` se omite si no hay preguntas con respuesta.
 - La indexación permanece desactivada (`indexable = false`) hasta revisar el contenido real; los metadatos, canonical, `hreflang` y JSON-LD quedan listos para ese momento.
 - `robots.txt` es dinámico y depende de `indexable`: con la indexación apagada responde `Disallow: /`; al activarla permite el rastreo, bloquea panel, autenticación, Livewire y búsquedas/filtros, y declara el sitemap. No se mantiene un `robots.txt` estático en `public/` para evitar reglas contradictorias.

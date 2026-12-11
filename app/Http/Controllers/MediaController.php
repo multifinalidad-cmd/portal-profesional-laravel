@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Media;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class MediaController extends Controller
@@ -27,7 +28,7 @@ class MediaController extends Controller
             $mimeType = 'image/webp';
         }
 
-        $storage = \Illuminate\Support\Facades\Storage::disk($media->disk);
+        $storage = Storage::disk($media->disk);
 
         abort_unless($storage->exists($path), 404);
 

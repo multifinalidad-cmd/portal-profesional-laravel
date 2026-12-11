@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\Profiles\Tables;
 
-use App\Models\Profile;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;

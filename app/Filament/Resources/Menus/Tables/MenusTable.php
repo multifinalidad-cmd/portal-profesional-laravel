@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\Menus\Tables;
 
-use App\Models\Menu;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
