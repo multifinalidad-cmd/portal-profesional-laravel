@@ -1,12 +1,12 @@
 # Estado del proyecto
 
-Última actualización: 2026-12-06
+Última actualización: 2026-12-10
 
 ## Etapa actual
 
-**E0, E1 y E2 implementadas; E3 completa y E4 en curso con el blog.** El portal público ya consume identidad, navegación, inicio, perfil, portafolio, catálogo de servicios, páginas dinámicas y blog desde el CMS; la biblioteca multimedia es reutilizable y el sitio sigue en modo placeholder cuando no existe contenido real verificado.
+**E0, E1, E2 y E3 implementadas; E4 completa con blog, sitemap, robots y redirecciones.** El portal público ya consume identidad, navegación, inicio, perfil, portafolio, catálogo de servicios, páginas dinámicas y blog desde el CMS; la biblioteca multimedia es reutilizable y el sitio sigue en modo placeholder cuando no existe contenido real verificado.
 
-El portafolio `/proyectos` y su detalle están implementados con 11 proyectos reales revisados. El catálogo `/servicios` y su detalle están implementados con 6 servicios y 3 categorías, editables desde el CMS. El módulo de páginas dinámicas ya está operativo para crear contenido desde el CMS en rutas propias, con bloques de texto, listas, imágenes, columnas, destacados, llamadas a la acción, preguntas frecuentes y galerías. El blog `/blog` y el detalle `/blog/{slug}` ya están implementados con categorías, etiquetas, portada, extracto, editor enriquecido saneado, relacionados, búsqueda, fechas y programación. El blog publica tres artículos de actualidad sobre IA adaptados de reportajes verificados de BBC News y WIRED, con enlace a la fuente y portadas ilustradas originales. La notificación por correo de las cotizaciones sigue pendiente.
+El portafolio `/proyectos` y su detalle están implementados con 11 proyectos reales revisados. El catálogo `/servicios` y su detalle están implementados con 6 servicios y 3 categorías, editables desde el CMS. El módulo de páginas dinámicas ya está operativo para crear contenido desde el CMS en rutas propias, con bloques de texto, listas, imágenes, columnas, destacados, llamadas a la acción, preguntas frecuentes y galerías. El blog `/blog` y el detalle `/blog/{slug}` ya están implementados con categorías, etiquetas, portada, extracto, editor enriquecido saneado, relacionados, búsqueda, fechas y programación. El blog publica tres artículos de actualidad sobre IA adaptados de reportajes verificados de BBC News y WIRED, con enlace a la fuente y portadas ilustradas originales. La capa SEO de E4 está cerrada: `robots.txt` dinámico según `indexable`, sitemap XML con solo URLs publicadas y redirecciones administrables desde el panel. La notificación por correo de las cotizaciones sigue pendiente.
 
 ## Entorno verificado (E0)
 
@@ -158,6 +158,9 @@ El portafolio `/proyectos` y su detalle están implementados con 11 proyectos re
 - La búsqueda del blog se marca `noindex, follow` porque los resultados internos no aportan valor de indexación y pueden duplicar el listado principal.
 - El FAQPage se emite únicamente cuando la sección FAQ está visible y tiene preguntas con respuesta.
 - `noindex, nofollow` global mientras `indexable` esté desactivado; el perfil no publicado usa `noindex, follow`. La optimización está lista, pero la indexación sigue apagada hasta revisar el contenido real.
+- `/robots.txt` se genera desde la aplicación según `indexable`. Con la indexación apagada responde `Disallow: /`; al activarla permite el rastreo, bloquea `/admin`, `/login`, `/livewire` y las búsquedas/filtros (`?buscar=`, `?categoria=`, `?etiqueta=`) y declara el sitemap. El `robots.txt` estático de `public/` se eliminó para que la regla sea siempre la del CMS.
+- `/sitemap.xml` incluye solo URLs canónicas publicadas: inicio, perfil y estudios cuando el perfil es visible, listados y detalles de servicios, proyectos y blog, páginas dinámicas publicadas y el cotizador. Excluye borradores, programados, búsquedas, filtros y el panel. Cada URL lleva `lastmod` real tomado de `updated_at`.
+- Las redirecciones viven en la tabla `redirects` y se administran en **Configuración → Redirecciones** (solo administradores). Se aplican únicamente cuando la URL responde 404, de modo que nunca tapan una ruta activa; solo aceptan destinos internos, descartan cadenas y rechazan bucles. Al cambiar el slug de contenido publicado se crea automáticamente un 301 desde la URL anterior.
 - Todo contenido nuevo se redacta con SEO desde el origen: `seo_title` de 50–60 caracteres (palabra clave al inicio) y `seo_description` de 140–160 caracteres que resuma el valor sin repetir el título. Los campos muestran esa recomendación en el panel; los artículos y el proyecto nuevos ya cumplen esas medidas.
 - Cada artículo mantiene un solo `h1` (el título), secciones `h2` cada dos o cuatro párrafos, enlaces internos o fuentes autorizadas, un `alt` descriptivo en la portada y un slug corto con la keyword. Los datos estructurados, canonical y Open Graph se generan desde el CMS.
 - Todo lo visible en el front se edita y se despublica desde Filament: artículos y proyectos con estado borrador/publicado, servicios y páginas con estado, perfil con `is_published`, y secciones, bloques, menús y categorías con visibilidad. No se añade contenido editorial nuevo directamente en Blade.
@@ -190,7 +193,7 @@ El portafolio `/proyectos` y su detalle están implementados con 11 proyectos re
 - Lighthouse sobre `/servicios`, el detalle de servicio y el filtro por categoría: **Accesibilidad 100, Buenas prácticas 100, SEO 100**.
 - Panel de administración: **Accesibilidad 100** tras ajustar el tono 600 del color primario para contraste AA.
 - `noindex, nofollow` global mientras `indexable` esté desactivado; `noindex, follow` en el perfil no publicado.
-- Pruebas automatizadas: **90 pruebas, 386 aserciones, todas pasando**.
+- Pruebas automatizadas: **102 pruebas, 424 aserciones, todas pasando**.
 
 ## Pruebas ejecutadas
 
@@ -198,7 +201,7 @@ El portafolio `/proyectos` y su detalle están implementados con 11 proyectos re
 php artisan test
 ```
 
-Resultado real: `Tests: 90 passed (386 assertions)`.
+Resultado real: `Tests: 102 passed (424 assertions)`.
 
 Cobertura actual:
 
@@ -215,6 +218,8 @@ Cobertura actual:
 - Blog: listado solo de publicados, 404 de borradores y programados antes de su fecha, publicación al vencer la fecha, filtros por categoría y etiqueta, búsqueda con `noindex`, sanitización del HTML al guardar y al renderizar, rechazo de slugs reservados, artículos recientes en el inicio y relacionados por categoría.
 - AdSense: apagado por defecto, carga condicional del script y publicación de `ads.txt` solo con configuración válida.
 - SEO: datos estructurados de inicio, cotizador y perfil publicado; canonical del cotizador.
+- Sitemap y robots: solo URLs publicadas y canónicas en `/sitemap.xml`, exclusión de borradores y búsquedas, XML válido, `robots.txt` bloqueado o abierto según `indexable` y sitemap declarado al activar la indexación.
+- Redirecciones: 301 aplicada solo a URLs inexistentes, prioridad de las rutas activas, normalización de rutas, rechazo de destinos externos y de bucles, aplanado de cadenas, 404 para redirecciones inactivas, creación automática al cambiar el slug y acceso restringido a administradores.
 - Validación de MIME/tamaño, variantes WebP, cabeceras de imágenes y PDFs, acceso a multimedia privada y bloqueo de borrado en uso.
 - Publicación condicionada del perfil y ocultamiento de datos no públicos.
 
@@ -239,9 +244,8 @@ Cobertura actual:
 ## Próximos pasos (no iniciados)
 
 1. E3: notificación por correo de las cotizaciones (requiere SMTP y decisión sobre destinatarios).
-2. E4: `robots.txt`, sitemap y redirecciones; revisar el contenido del blog antes de habilitar la indexación.
+2. Revisar el contenido del blog y del resto del sitio antes de activar `indexable`; después declarar el sitemap en Search Console.
 3. Crear política de privacidad y definir consentimiento de cookies antes de activar AdSense.
 4. Validar el flujo MFA en navegador y reactivar su obligatoriedad antes de producción.
 5. Definir la política CSP antes de producción.
-6. Revisar el contenido real con el usuario antes de activar la indexación.
-7. Confirmar si `aportapaz.com` se recupera para incorporarlo al portafolio.
+6. Confirmar si `aportapaz.com` se recupera para incorporarlo al portafolio.

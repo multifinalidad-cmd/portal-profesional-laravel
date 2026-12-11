@@ -404,9 +404,26 @@ Pivote muchos-a-muchos entre artículos y etiquetas.
 
 Clave primaria compuesta `(post_id, tag_id)`.
 
+### `redirects`
+
+Redirecciones permanentes o temporales para URLs que ya no existen. Se administran en **Configuración → Redirecciones** y también las crea el cambio de slug de contenido publicado.
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `id` | bigint unsigned, PK | |
+| `from_path` | string(255), único | Ruta antigua normalizada: barra inicial, sin barra final ni dominio |
+| `to_path` | string(255) | Destino interno normalizado; se rechazan destinos externos |
+| `status_code` | smallint unsigned | 301 por defecto; admite 302, 307 y 308 |
+| `is_active` | boolean | Solo las activas se resuelven |
+| `hits` | bigint unsigned | Contador de usos |
+| `last_hit_at` | timestamp nullable | Último uso registrado |
+| `created_at`, `updated_at` | timestamp | UTC |
+
+Índice sobre `is_active`. La redirección se aplica solo cuando la respuesta es 404, de modo que nunca tapa una ruta activa. El modelo normaliza las rutas, aplana cadenas, rechaza bucles y destinos externos, y el manejador de excepciones registra el uso antes de responder 301/302.
+
 ## Previsto para etapas posteriores (no implementado)
 
-Según `MATRIZ_MAESTRA.md`: `technologies` y pivotes, `media_relations`, `contact_messages`, `contact_notes`, `redirects`, `ad_slots`, `audit_logs`.
+Según `MATRIZ_MAESTRA.md`: `technologies` y pivotes, `media_relations`, `contact_messages`, `contact_notes`, `ad_slots`, `audit_logs`.
 
 Reglas acordadas:
 

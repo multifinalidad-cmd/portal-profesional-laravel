@@ -3,11 +3,13 @@
 namespace App\Models;
 
 use App\Enums\PageStatus;
+use App\Support\SlugRedirect;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -76,6 +78,29 @@ class Page extends Model
                 throw ValidationException::withMessages([
                     'slug' => 'Ese slug está reservado por una ruta del sitio o del panel.',
                 ]);
+            }
+        });
+
+        static::updated(function (Page $page): void {
+            if (! $page->wasChanged('slug')) {
+                return;
+            }
+
+            $oldSlug = (string) $page->getOriginal('slug');
+
+            if ($oldSlug === '' || $oldSlug === $page->slug) {
+                return;
+            }
+
+            $oldStatus = $page->getOriginal('status');
+            $oldStatus = $oldStatus instanceof PageStatus ? $oldStatus : PageStatus::tryFrom((string) $oldStatus);
+            $oldPublishedAt = $page->getOriginal('published_at');
+
+            $wasPublished = $oldStatus === PageStatus::Published
+                && ($oldPublishedAt === null || ! Carbon::parse($oldPublishedAt)->isFuture());
+
+            if ($wasPublished) {
+                SlugRedirect::record('/'.$oldSlug, '/'.$page->slug);
             }
         });
     }

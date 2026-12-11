@@ -5,6 +5,7 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\QuoteController;
+use App\Http\Controllers\SeoController;
 use App\Http\Controllers\ServiceController;
 use Illuminate\Support\Facades\Route;
 
@@ -23,8 +24,11 @@ Route::post('/cotizar', [QuoteController::class, 'store'])
     ->middleware('throttle:10,1')
     ->name('quote.store');
 
-// La ruta histórica de contacto se conserva como acceso al cotizador.
-Route::redirect('/contacto', '/cotizar')->name('contact');
+// La ruta histórica de contacto se conserva como acceso permanente al cotizador.
+Route::redirect('/contacto', '/cotizar', 301)->name('contact');
+
+Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 
 Route::get('/ads.txt', function () {
     $client = (string) config('adsense.client');

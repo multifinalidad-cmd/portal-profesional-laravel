@@ -113,7 +113,9 @@ php artisan view:cache
 - [ ] Dependencias revisadas (`composer audit`, `npm audit`).
 - [ ] CSP definida y probada con Filament y las integraciones permitidas.
 - [ ] Contenido real verificado (perfil, portafolio, servicios y textos); solo entonces activar `indexable`.
-- [ ] Sitemap, `robots.txt` y metadatos revisados (E4).
+- [ ] Sitemap y `robots.txt` revisados: `/robots.txt` responde `Disallow: /` mientras `indexable` esté apagado y, al activarlo, declara `Sitemap: https://dominio/sitemap.xml`; `/sitemap.xml` devuelve XML válido con solo URLs publicadas y sin `127.0.0.1`.
+- [ ] Sitemap declarado en Search Console después de activar la indexación.
+- [ ] Redirecciones revisadas en **Configuración → Redirecciones** (sin bucles, sin cadenas y sin rutas que hoy existan).
 - [ ] Aviso de privacidad y cookies revisados legalmente (E5).
 - [ ] `ADSENSE_ENABLED` desactivado o, si se va a activar, ID de editor aprobado, `ads.txt` público y CSP/consentimiento revisados.
 - [ ] Buzón o proceso definido para responder las solicitudes de `/cotizar` (hoy solo se guardan en el panel).

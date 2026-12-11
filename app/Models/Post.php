@@ -4,11 +4,13 @@ namespace App\Models;
 
 use App\Enums\PostStatus;
 use App\Support\ContentSanitizer;
+use App\Support\SlugRedirect;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -76,6 +78,29 @@ class Post extends Model
 
             if ($post->isDirty('body')) {
                 $post->body = app(ContentSanitizer::class)->clean($post->body);
+            }
+        });
+
+        static::updated(function (Post $post): void {
+            if (! $post->wasChanged('slug')) {
+                return;
+            }
+
+            $oldSlug = (string) $post->getOriginal('slug');
+
+            if ($oldSlug === '' || $oldSlug === $post->slug) {
+                return;
+            }
+
+            $oldStatus = $post->getOriginal('status');
+            $oldStatus = $oldStatus instanceof PostStatus ? $oldStatus : PostStatus::tryFrom((string) $oldStatus);
+            $oldPublishedAt = $post->getOriginal('published_at');
+
+            $wasPublished = $oldStatus === PostStatus::Published
+                && ($oldPublishedAt === null || ! Carbon::parse($oldPublishedAt)->isFuture());
+
+            if ($wasPublished) {
+                SlugRedirect::record('/blog/'.$oldSlug, '/blog/'.$post->slug);
             }
         });
     }

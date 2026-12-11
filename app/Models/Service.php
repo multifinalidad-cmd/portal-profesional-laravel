@@ -3,10 +3,12 @@
 namespace App\Models;
 
 use App\Enums\ServiceStatus;
+use App\Support\SlugRedirect;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 class Service extends Model
@@ -51,6 +53,29 @@ class Service extends Model
         static::saving(function (Service $service): void {
             if (blank($service->slug)) {
                 $service->slug = Str::slug($service->title);
+            }
+        });
+
+        static::updated(function (Service $service): void {
+            if (! $service->wasChanged('slug')) {
+                return;
+            }
+
+            $oldSlug = (string) $service->getOriginal('slug');
+
+            if ($oldSlug === '' || $oldSlug === $service->slug) {
+                return;
+            }
+
+            $oldStatus = $service->getOriginal('status');
+            $oldStatus = $oldStatus instanceof ServiceStatus ? $oldStatus : ServiceStatus::tryFrom((string) $oldStatus);
+            $oldPublishedAt = $service->getOriginal('published_at');
+
+            $wasPublished = $oldStatus === ServiceStatus::Published
+                && ($oldPublishedAt === null || ! Carbon::parse($oldPublishedAt)->isFuture());
+
+            if ($wasPublished) {
+                SlugRedirect::record('/servicios/'.$oldSlug, '/servicios/'.$service->slug);
             }
         });
     }

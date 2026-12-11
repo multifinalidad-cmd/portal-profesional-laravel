@@ -3,10 +3,12 @@
 namespace App\Models;
 
 use App\Enums\ProjectStatus;
+use App\Support\SlugRedirect;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 class Project extends Model
@@ -54,6 +56,29 @@ class Project extends Model
         static::saving(function (Project $project): void {
             if (blank($project->slug)) {
                 $project->slug = Str::slug($project->title);
+            }
+        });
+
+        static::updated(function (Project $project): void {
+            if (! $project->wasChanged('slug')) {
+                return;
+            }
+
+            $oldSlug = (string) $project->getOriginal('slug');
+
+            if ($oldSlug === '' || $oldSlug === $project->slug) {
+                return;
+            }
+
+            $oldStatus = $project->getOriginal('status');
+            $oldStatus = $oldStatus instanceof ProjectStatus ? $oldStatus : ProjectStatus::tryFrom((string) $oldStatus);
+            $oldPublishedAt = $project->getOriginal('published_at');
+
+            $wasPublished = $oldStatus === ProjectStatus::Published
+                && ($oldPublishedAt === null || ! Carbon::parse($oldPublishedAt)->isFuture());
+
+            if ($wasPublished) {
+                SlugRedirect::record('/proyectos/'.$oldSlug, '/proyectos/'.$project->slug);
             }
         });
     }
