@@ -24,6 +24,7 @@
             'benefits', 'process', 'faq' => ($site['blocks'][$key] ?? collect())->isNotEmpty(),
             'services' => ($featuredServices ?? collect())->isNotEmpty(),
             'projects' => ($homeProjects ?? collect())->isNotEmpty(),
+            'blog' => ($latestPosts ?? collect())->isNotEmpty(),
             default => false,
         };
 
@@ -461,6 +462,77 @@
                                     </details>
                                 @endforeach
                             </div>
+                        </div>
+                    </section>
+                @endif
+                @break
+
+            @case('blog')
+                @php
+                    $posts = $latestPosts ?? collect();
+                @endphp
+
+                @if ($posts->isNotEmpty())
+                    <section class="border-b border-slate-200 {{ $surfaceClass }}" aria-labelledby="blog-inicio-title">
+                        <div class="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8" data-reveal>
+                            <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+                                <div class="max-w-2xl">
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-accent-700">Blog</p>
+                                    <h2 id="blog-inicio-title" class="mt-3 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
+                                        {{ $section->title ?: 'Artículos' }}
+                                    </h2>
+                                    @if ($section->subtitle)
+                                        <p class="mt-4 text-base leading-relaxed text-slate-600">{{ $section->subtitle }}</p>
+                                    @endif
+                                </div>
+                                <a href="{{ route('blog.index') }}" class="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-accent-700 transition hover:text-accent-600">
+                                    Ver todos los artículos
+                                    <x-ui.icon name="arrow-right" :size="16" />
+                                </a>
+                            </div>
+
+                            <ul class="mt-10 grid gap-6 md:grid-cols-3">
+                                @foreach ($posts as $post)
+                                    <li class="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+                                        <a href="{{ $post->url() }}" class="block overflow-hidden bg-slate-100" aria-label="Leer {{ $post->title }}">
+                                            @if ($post->cover)
+                                                <img
+                                                    src="{{ $post->cover->url(640) }}"
+                                                    alt=""
+                                                    width="{{ $post->cover->width }}"
+                                                    height="{{ $post->cover->height }}"
+                                                    loading="lazy"
+                                                    decoding="async"
+                                                    class="aspect-[16/10] w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+                                                >
+                                            @else
+                                                <div class="grid aspect-[16/10] w-full place-items-center bg-gradient-to-br from-accent-50 to-white text-accent-700">
+                                                    <x-ui.icon name="layers" :size="34" />
+                                                </div>
+                                            @endif
+                                        </a>
+
+                                        <div class="flex flex-1 flex-col p-5">
+                                            @if ($post->category)
+                                                <p class="text-[11px] font-semibold uppercase tracking-wider text-accent-700">{{ $post->category->name }}</p>
+                                            @endif
+                                            <h3 class="mt-2 text-base font-semibold leading-snug text-slate-900">
+                                                <a href="{{ $post->url() }}" class="transition hover:text-accent-700">{{ $post->title }}</a>
+                                            </h3>
+                                            <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600">{{ $post->excerpt }}</p>
+                                            <div class="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-4 text-xs text-slate-500">
+                                                @if ($post->published_at)
+                                                    <time datetime="{{ $post->published_at->toDateString() }}">{{ $post->published_at->translatedFormat('d M Y') }}</time>
+                                                @endif
+                                                <span class="inline-flex items-center gap-1">
+                                                    <x-ui.icon name="clock" :size="13" />
+                                                    {{ $post->readingTime() }} min
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </li>
+                                @endforeach
+                            </ul>
                         </div>
                     </section>
                 @endif

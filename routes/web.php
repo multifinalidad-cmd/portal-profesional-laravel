@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\QuoteController;
 use App\Http\Controllers\ServiceController;
@@ -14,7 +15,8 @@ Route::get('/servicios', [ServiceController::class, 'index'])->name('services.in
 Route::get('/servicios/{service}', [ServiceController::class, 'show'])->name('services.show');
 Route::get('/proyectos', [ProjectController::class, 'index'])->name('projects.index');
 Route::get('/proyectos/{project}', [ProjectController::class, 'show'])->name('projects.show');
-Route::get('/blog', [PageController::class, 'blog'])->name('blog.index');
+Route::get('/blog', [PostController::class, 'index'])->name('blog.index');
+Route::get('/blog/{post}', [PostController::class, 'show'])->name('blog.show');
 
 Route::get('/cotizar', [QuoteController::class, 'create'])->name('quote');
 Route::post('/cotizar', [QuoteController::class, 'store'])

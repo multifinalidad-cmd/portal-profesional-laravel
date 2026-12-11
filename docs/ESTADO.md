@@ -4,9 +4,9 @@
 
 ## Etapa actual
 
-**E0, E1 y E2 implementadas; E3 en curso con proyectos, servicios y páginas dinámicas.** El portal público ya consume identidad, navegación, inicio, perfil, portafolio, catálogo de servicios y páginas dinámicas desde el CMS; la biblioteca multimedia es reutilizable y el sitio sigue en modo placeholder cuando no existe contenido real verificado.
+**E0, E1 y E2 implementadas; E3 completa y E4 en curso con el blog.** El portal público ya consume identidad, navegación, inicio, perfil, portafolio, catálogo de servicios, páginas dinámicas y blog desde el CMS; la biblioteca multimedia es reutilizable y el sitio sigue en modo placeholder cuando no existe contenido real verificado.
 
-El portafolio `/proyectos` y su detalle están implementados con 10 proyectos reales revisados. El catálogo `/servicios` y su detalle están implementados con 6 servicios y 3 categorías, editables desde el CMS. El módulo de páginas dinámicas ya está operativo para crear contenido desde el CMS en rutas propias, con bloques de texto, listas, imágenes, columnas, destacados, llamadas a la acción, preguntas frecuentes y galerías. Blog y notificación por correo siguen pendientes; `/blog` y `/contacto` mantienen su estado de "en preparación" o redirección y no publican datos ficticios.
+El portafolio `/proyectos` y su detalle están implementados con 10 proyectos reales revisados. El catálogo `/servicios` y su detalle están implementados con 6 servicios y 3 categorías, editables desde el CMS. El módulo de páginas dinámicas ya está operativo para crear contenido desde el CMS en rutas propias, con bloques de texto, listas, imágenes, columnas, destacados, llamadas a la acción, preguntas frecuentes y galerías. El blog `/blog` y el detalle `/blog/{slug}` ya están implementados con categorías, etiquetas, portada, extracto, editor enriquecido saneado, relacionados, búsqueda, fechas y programación. No se sembraron artículos de ejemplo: el blog queda vacío hasta que se redacte y publique contenido real. La notificación por correo de las cotizaciones sigue pendiente.
 
 ## Entorno verificado (E0)
 
@@ -135,11 +135,25 @@ El portafolio `/proyectos` y su detalle están implementados con 10 proyectos re
 - El detalle emite `WebPage` + `BreadcrumbList` en JSON-LD y respeta el `noindex` global mientras el sitio no sea indexable.
 - No se sembraron páginas legales ni textos de relleno: el módulo queda listo para que el contenido real se cree y publique desde el CMS.
 
+### Blog (E4)
+
+- Listado público en `/blog` con paginación de 9 artículos, búsqueda por título/extracto/contenido, filtro por categoría (`?categoria=slug`) y por etiqueta (`?etiqueta=slug`). La búsqueda aplica `noindex, follow` para no indexar resultados internos.
+- Detalle en `/blog/{slug}` con portada, categoría, autor, fecha, tiempo de lectura, etiquetas y hasta tres artículos relacionados (primero de la misma categoría y luego del resto).
+- Los artículos solo se publican cuando `status = published` y `published_at` es nulo o pasado. Los borradores y las publicaciones programadas devuelven 404 y no aparecen en listados, búsqueda, relacionados ni inicio hasta que vence la fecha.
+- El inicio muestra hasta tres artículos publicados en la sección `blog`; la sección se oculta si no hay artículos o si se desactiva en **Secciones del inicio**.
+- Contenido editable en **Contenido → Artículos**, **Categorías del blog** y **Etiquetas**: título, slug, categoría, etiquetas, autor, extracto, cuerpo con editor enriquecido, portada desde multimedia, estado, fecha, destacado y SEO.
+- El cuerpo del artículo pasa por una lista blanca de HTML al guardar y otra vez al renderizar (`App\Support\ContentSanitizer`, basado en `symfony/html-sanitizer`): se permiten párrafos, títulos, listas, citas, código, tablas y enlaces http/https/mailto; se eliminan scripts, iframes, formularios, imágenes embebidas, SVG y esquemas como `javascript:`. Los enlaces externos se fuerzan a HTTPS y reciben `rel="noopener noreferrer"`.
+- Las imágenes dentro del cuerpo no se permiten: la portada se gestiona como `cover_media_id` y su borrado queda bloqueado mientras el artículo la use.
+- El slug se normaliza con `Str::slug` y se rechazan slugs reservados (`admin`, `api`, `media`, `sitemap`, entre otros).
+- El detalle emite `WebPage` + `BlogPosting` + `BreadcrumbList` en JSON-LD, con autor (`Person` o la marca), fechas, sección, palabras clave, imagen y tiempo de lectura. El listado emite `CollectionPage` + `ItemList` + `BreadcrumbList`.
+- No se sembraron artículos, categorías ni etiquetas de ejemplo: publicar contenido inventado contradiría la regla de información verificada. `/blog` muestra un estado vacío explícito hasta que se redacte el primer artículo real.
+
 ### SEO y datos estructurados
 
 - Título, descripción, canonical, Open Graph, Twitter Card y `hreflang` `es-CO`/`x-default` en el layout público.
 - Copy por defecto orientado a intención de búsqueda real: “Diseño y desarrollo web a medida”, Laravel/Tailwind/Filament, accesibilidad y administración de contenido. No incluye métricas, clientes ni resultados inventados.
-- JSON-LD generado solo con datos del CMS: `ProfessionalService` + `WebSite` + `FAQPage` + `ItemList` de servicios y proyectos destacados en el inicio; `ContactPage` + `BreadcrumbList` en el cotizador; `Person` + `ProfilePage` en el perfil publicado; `CollectionPage` + `ItemList` + `BreadcrumbList` en los listados de proyectos y servicios; `WebPage` + `CreativeWork` + `BreadcrumbList` en el detalle de proyecto, `WebPage` + `Service` + `BreadcrumbList` en el detalle de servicio y `WebPage` + `BreadcrumbList` en las páginas dinámicas.
+- JSON-LD generado solo con datos del CMS: `ProfessionalService` + `WebSite` + `FAQPage` + `ItemList` de servicios y proyectos destacados en el inicio; `ContactPage` + `BreadcrumbList` en el cotizador; `Person` + `ProfilePage` en el perfil publicado; `CollectionPage` + `ItemList` + `BreadcrumbList` en los listados de proyectos, servicios y blog; `WebPage` + `CreativeWork` + `BreadcrumbList` en el detalle de proyecto, `WebPage` + `Service` + `BreadcrumbList` en el detalle de servicio, `WebPage` + `BlogPosting` + `BreadcrumbList` en el detalle de artículo y `WebPage` + `BreadcrumbList` en las páginas dinámicas.
+- La búsqueda del blog se marca `noindex, follow` porque los resultados internos no aportan valor de indexación y pueden duplicar el listado principal.
 - El FAQPage se emite únicamente cuando la sección FAQ está visible y tiene preguntas con respuesta.
 - `noindex, nofollow` global mientras `indexable` esté desactivado; el perfil no publicado usa `noindex, follow`. La optimización está lista, pero la indexación sigue apagada hasta revisar el contenido real.
 - Lighthouse del inicio, `/cotizar`, `/proyectos`, `/servicios` y sus detalles: **Accesibilidad 100, Buenas prácticas 100, SEO 100**.
@@ -148,7 +162,7 @@ El portafolio `/proyectos` y su detalle están implementados con 10 proyectos re
 
 - Configuración por entorno en `config/adsense.php`: `ADSENSE_ENABLED`, `ADSENSE_CLIENT` y `ADSENSE_AUTO_ADS`.
 - El script de AdSense y la meta de verificación solo se cargan si `ADSENSE_ENABLED=true` y hay un ID de editor. `/ads.txt` responde 404 mientras esté desactivado.
-- No se incluyen bloques de anuncios en el contenido porque todavía no hay artículos ni aprobación. La activación requiere contenido real, sitio indexable, política de privacidad/consentimiento y revisión de CSP.
+- No se incluyen bloques de anuncios en el contenido porque todavía no hay contenido indexable ni aprobación. La activación requiere contenido real, sitio indexable, política de privacidad/consentimiento y revisión de CSP.
 - El ID de editor no se guarda en el CMS: es infraestructura y se define en `.env`.
 
 ### Multimedia
@@ -159,7 +173,7 @@ El portafolio `/proyectos` y su detalle están implementados con 10 proyectos re
 - Servicio de archivos mediante `MediaController` en `/media/{uuid}/{variant?}`: los archivos privados no se exponen directamente desde `public/`.
 - Imágenes con caché `public, max-age=31536000, immutable`, `nosniff` y disposición inline.
 - PDFs servidos como `attachment` con `X-Robots-Tag: noindex, nofollow`.
-- Eliminación bloqueada cuando el archivo está referenciado por configuración, perfil, proyecto o servicio.
+- Eliminación bloqueada cuando el archivo está referenciado por configuración, perfil, proyecto, servicio, página o portada de artículo.
 - Logotipo de marca importado y asignado a los fondos claro y oscuro.
 - Capturas de los 10 proyectos importadas como archivos privados con sus variantes WebP.
 
@@ -171,7 +185,7 @@ El portafolio `/proyectos` y su detalle están implementados con 10 proyectos re
 - Lighthouse sobre `/servicios`, el detalle de servicio y el filtro por categoría: **Accesibilidad 100, Buenas prácticas 100, SEO 100**.
 - Panel de administración: **Accesibilidad 100** tras ajustar el tono 600 del color primario para contraste AA.
 - `noindex, nofollow` global mientras `indexable` esté desactivado; `noindex, follow` en el perfil no publicado.
-- Pruebas automatizadas: **83 pruebas, 336 aserciones, todas pasando**.
+- Pruebas automatizadas: **90 pruebas, 386 aserciones, todas pasando**.
 
 ## Pruebas ejecutadas
 
@@ -179,7 +193,7 @@ El portafolio `/proyectos` y su detalle están implementados con 10 proyectos re
 php artisan test
 ```
 
-Resultado real: `Tests: 81 passed (321 assertions)`.
+Resultado real: `Tests: 90 passed (386 assertions)`.
 
 Cobertura actual:
 
@@ -193,6 +207,7 @@ Cobertura actual:
 - Proyectos: listado público solo de publicados, detalle, 404 de borradores, filtro por categoría, carrusel horizontal de publicados en el inicio con autoplay y control de pausa, exclusión de borradores en el carrusel, escape de XSS, datos estructurados y bloqueo de borrado de la captura en uso.
 - Servicios: listado público solo de publicados, detalle con beneficios y alcance, 404 de borradores, filtro por categoría, destacados en el inicio, escape de XSS, `Service` en JSON-LD y bloqueo de borrado de la imagen en uso.
 - Páginas dinámicas: publicación condicionada, 404 de borradores y fechas futuras, render de bloques en orden, bloques ocultos, bloques de columnas, FAQ y galería, escape de XSS, descarte de CTA inseguros, slugs reservados, ausencia de colisiones con rutas existentes, creación de bloques desde Livewire y bloqueo de borrado de la imagen en uso.
+- Blog: listado solo de publicados, 404 de borradores y programados antes de su fecha, publicación al vencer la fecha, filtros por categoría y etiqueta, búsqueda con `noindex`, sanitización del HTML al guardar y al renderizar, rechazo de slugs reservados, artículos recientes en el inicio y relacionados por categoría.
 - AdSense: apagado por defecto, carga condicional del script y publicación de `ads.txt` solo con configuración válida.
 - SEO: datos estructurados de inicio, cotizador y perfil publicado; canonical del cotizador.
 - Validación de MIME/tamaño, variantes WebP, cabeceras de imágenes y PDFs, acceso a multimedia privada y bloqueo de borrado en uso.
@@ -212,14 +227,14 @@ Cobertura actual:
 - **MFA desactivado temporalmente en local** por petición del usuario. En producción/staging sigue siendo obligatorio; debe validarse el flujo y reactivarse antes de desplegar.
 - **CSP** aún no se aplica: debe diseñarse con las integraciones permitidas (Filament, analítica y AdSense futuro) para no romper el panel.
 - El correo usa `MAIL_MAILER=log`; no hay SMTP configurado.
-- El módulo de blog no existe aún; el inicio oculta su sección hasta que E4 lo implemente.
+- El blog está implementado, pero no tiene artículos publicados: falta redactar y revisar el contenido real antes de publicarlo. No se sembraron textos de ejemplo.
 - Las páginas dinámicas están operativas, pero no tienen contenido público: falta redactar y publicar las páginas reales (por ejemplo, avisos legales) desde el CMS.
 - Las capturas del portafolio son imágenes estáticas tomadas el 2026-12-03; si un sitio cambia, la captura debe reemplazarse desde **Proyectos**.
 
 ## Próximos pasos (no iniciados)
 
 1. E3: notificación por correo de las cotizaciones (requiere SMTP y decisión sobre destinatarios).
-2. E4: blog, SEO completo, `robots.txt`, sitemap y redirecciones.
+2. E4: `robots.txt`, sitemap, redirecciones y contenido real del blog.
 3. Crear política de privacidad y definir consentimiento de cookies antes de activar AdSense.
 4. Validar el flujo MFA en navegador y reactivar su obligatoriedad antes de producción.
 5. Definir la política CSP antes de producción.

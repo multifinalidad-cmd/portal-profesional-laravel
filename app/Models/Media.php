@@ -196,6 +196,12 @@ class Media extends Model
             return true;
         }
 
+        if (Post::query()
+            ->where('cover_media_id', $this->getKey())
+            ->exists()) {
+            return true;
+        }
+
         if (PageBlock::query()
             ->where('media_id', $this->getKey())
             ->exists()) {

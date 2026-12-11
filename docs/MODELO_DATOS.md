@@ -346,9 +346,67 @@ Bloques ordenados que componen una página dinámica.
 
 Índice `(page_id, sort_order)`. El HTML no se interpreta: el contenido se escapa en la vista. Las CTA solo aceptan rutas internas (`/...`) o URL HTTPS; el filtro se aplica en el panel y otra vez al renderizar. En `list` cada línea no vacía es un elemento; `columns` usa `settings.left`/`settings.right`; `faq` guarda pares pregunta/respuesta y `gallery` conserva el orden de `media_ids`.
 
+## Implementado en E4 (blog)
+
+### `post_categories`
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `id` | bigint unsigned, PK | |
+| `name` | string(120) | Nombre visible como filtro |
+| `slug` | string(140), único | Parámetro `?categoria=` |
+| `description` | string(300) nullable | |
+| `sort_order` | unsigned int | Orden de los filtros |
+| `is_visible` | boolean | Las no visibles no se listan ni se pueden filtrar |
+| `created_at`, `updated_at` | timestamp | UTC |
+
+### `tags`
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `id` | bigint unsigned, PK | |
+| `name` | string(80) | Nombre visible como filtro |
+| `slug` | string(90), único | Parámetro `?etiqueta=` |
+| `created_at`, `updated_at` | timestamp | UTC |
+
+### `posts`
+
+Artículos del blog.
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `id` | bigint unsigned, PK | |
+| `post_category_id` | FK `post_categories`, nullable | `nullOnDelete` |
+| `author_id` | FK `users`, nullable | `nullOnDelete`; si falta se usa la marca del sitio |
+| `cover_media_id` | FK `media`, nullable | `nullOnDelete`; portada opcional |
+| `title` | string(180) | |
+| `slug` | string(200), único | Ruta `/blog/{slug}`; se normaliza con `Str::slug` |
+| `excerpt` | string(300) | Tarjetas, relacionados y meta description de respaldo |
+| `body` | longText nullable | HTML saneado con lista blanca (`ContentSanitizer`) |
+| `status` | string(20) | Enum `PostStatus`: `draft`, `published` |
+| `published_at` | timestamp nullable | Si es futura, no se publica hasta esa fecha |
+| `is_featured` | boolean | Destacado para el inicio del blog |
+| `seo_title` | string(200) nullable | |
+| `seo_description` | string(300) nullable | |
+| `created_by`, `updated_by` | FK `users`, nullable | `nullOnDelete` |
+| `created_at`, `updated_at` | timestamp | UTC |
+
+Índices `(status, published_at)` e `(is_featured, published_at)`. El scope `published()` exige estado publicado y fecha nula o pasada; `isPubliclyVisible()` repite la comprobación en el detalle y `isScheduled()` identifica publicaciones futuras para el panel. Los slugs reservados (`admin`, `api`, `media`, `sitemap`, etc.) se rechazan en el modelo. El cuerpo se sanea al guardar y otra vez al renderizar.
+
+### `post_tag`
+
+Pivote muchos-a-muchos entre artículos y etiquetas.
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `post_id` | FK `posts` | `cascadeOnDelete` |
+| `tag_id` | FK `tags` | `cascadeOnDelete` |
+
+Clave primaria compuesta `(post_id, tag_id)`.
+
 ## Previsto para etapas posteriores (no implementado)
 
-Según `MATRIZ_MAESTRA.md`: `technologies` y pivotes, `posts`, `categories`, `tags`, `media_relations`, `contact_messages`, `contact_notes`, `redirects`, `ad_slots`, `audit_logs`.
+Según `MATRIZ_MAESTRA.md`: `technologies` y pivotes, `media_relations`, `contact_messages`, `contact_notes`, `redirects`, `ad_slots`, `audit_logs`.
 
 Reglas acordadas:
 

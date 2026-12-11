@@ -125,12 +125,23 @@
 - El JSON-LD usa `CreativeWork` (no `SoftwareApplication`) para no afirmar que el proyecto es una aplicación ni describir tecnologías no verificadas.
 - La paginación usa una vista propia en `resources/views/vendor/pagination/tailwind.blade.php` con el diseño del sitio y atributos ARIA válidos (los `span` deshabilitados ya no llevan `aria-label` sin rol).
 
+### Blog
+
+- `posts`, `post_categories`, `tags` y la pivote `post_tag` siguen el mismo patrón que proyectos y servicios: tablas propias, scope `published()`, filtros por consulta y 404 para borradores.
+- La publicación programada se resuelve con `status = published` + `published_at` futuro; no se añade un estado `scheduled` que obligue a un job para cambiar de estado. El panel muestra "Programado" cuando corresponde y la vista vuelve a comprobar la visibilidad para no depender del listado.
+- El cuerpo usa el editor enriquecido de Filament, pero el HTML nunca se confía: `App\Support\ContentSanitizer` aplica una lista blanca con `symfony/html-sanitizer` al guardar y otra vez al renderizar. Se eliminan scripts, iframes, formularios, SVG, imágenes embebidas y esquemas `javascript:`; los enlaces externos se fuerzan a HTTPS con `rel="noopener noreferrer"`.
+- Las imágenes dentro del cuerpo no se permiten para no abrir una vía de XSS ni duplicar la gestión de multimedia. La portada se guarda como `cover_media_id`, se sirve con variantes WebP y bloquea el borrado del archivo mientras esté en uso.
+- El autor es opcional: si el artículo tiene `author_id` se emite `Person` en JSON-LD; si no, se usa la marca del sitio como `Organization`. No se inventan autores.
+- Los relacionados priorizan la misma categoría y completan con los artículos publicados más recientes. La búsqueda filtra por título, extracto y cuerpo, y se marca `noindex, follow` para no indexar resultados internos.
+- La sección `blog` del inicio muestra hasta tres artículos publicados y se oculta si no hay contenido o si se desactiva en **Secciones del inicio**. No se sembraron artículos de ejemplo: el blog queda vacío hasta que exista contenido real revisado.
+- El detalle emite `WebPage` + `BlogPosting` + `BreadcrumbList`; el listado, `CollectionPage` + `ItemList` + `BreadcrumbList`. El `BlogPosting` usa el extracto como descripción y omite campos vacíos.
+
 ### AdSense y SEO
 
 - AdSense se configura **por entorno** (`ADSENSE_ENABLED`, `ADSENSE_CLIENT`, `ADSENSE_AUTO_ADS`) y no desde el CMS: el ID de editor es infraestructura y no debe quedar en la base de datos editable.
 - Desactivado por defecto. El script y la meta de verificación solo se inyectan con `ADSENSE_ENABLED=true` y un ID válido; `/ads.txt` responde `404` mientras esté apagado.
 - No se publican bloques de anuncios hasta tener contenido real, aprobación de Google, política de privacidad/consentimiento y CSP revisada.
-- Los datos estructurados se construyen solo con contenido del CMS: `ProfessionalService` + `WebSite` + `FAQPage` en el inicio, `ContactPage` + `BreadcrumbList` en el cotizador, `Person` + `ProfilePage` en el perfil publicado y `WebPage` + `BreadcrumbList` en las páginas dinámicas. El `FAQPage` se omite si no hay preguntas con respuesta.
+- Los datos estructurados se construyen solo con contenido del CMS: `ProfessionalService` + `WebSite` + `FAQPage` en el inicio, `ContactPage` + `BreadcrumbList` en el cotizador, `Person` + `ProfilePage` en el perfil publicado, `BlogPosting` + `BreadcrumbList` en los artículos y `WebPage` + `BreadcrumbList` en las páginas dinámicas. El `FAQPage` se omite si no hay preguntas con respuesta.
 - La indexación permanece desactivada (`indexable = false`) hasta revisar el contenido real; los metadatos, canonical, `hreflang` y JSON-LD quedan listos para ese momento.
 
 ## Git y despliegue

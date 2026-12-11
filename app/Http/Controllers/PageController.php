@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Page;
+use App\Models\Post;
 use App\Models\Profile;
 use App\Models\Project;
 use App\Models\Service;
@@ -40,10 +41,19 @@ class PageController extends Controller
             ->limit(3)
             ->get();
 
+        $latestPosts = Post::query()
+            ->published()
+            ->with(['category', 'cover', 'author'])
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
+            ->limit(3)
+            ->get();
+
         return view('home', [
             'featuredProjects' => $featuredProjects,
             'homeProjects' => $homeProjects,
             'featuredServices' => $featuredServices,
+            'latestPosts' => $latestPosts,
         ]);
     }
 
@@ -99,15 +109,6 @@ class PageController extends Controller
         return view('profile.studies', ['profile' => $profile]);
     }
 
-    public function blog(): View
-    {
-        return $this->placeholder(
-            title: 'Blog',
-            description: 'Artículos originales sobre ingeniería, desarrollo web, rendimiento y buenas prácticas.',
-            stage: 'E4',
-        );
-    }
-
     /**
      * Las páginas dinámicas se resuelven con la ruta fallback de Laravel: solo
      * llegan aquí las URL que ninguna otra ruta reconoce, así que nunca pueden
@@ -133,14 +134,5 @@ class PageController extends Controller
         ]);
 
         return view('pages.show', ['page' => $page]);
-    }
-
-    private function placeholder(string $title, string $description, string $stage): View
-    {
-        return view('pages.placeholder', [
-            'title' => $title,
-            'description' => $description,
-            'stage' => $stage,
-        ]);
     }
 }
