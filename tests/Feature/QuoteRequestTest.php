@@ -5,10 +5,13 @@ namespace Tests\Feature;
 use App\Enums\ProjectType;
 use App\Enums\QuoteStatus;
 use App\Filament\Resources\QuoteRequests\Pages\EditQuoteRequest;
+use App\Mail\QuoteRequestReceived;
 use App\Models\QuoteRequest;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
+use RuntimeException;
 use Tests\TestCase;
 
 class QuoteRequestTest extends TestCase
@@ -60,6 +63,71 @@ class QuoteRequestTest extends TestCase
         $this->assertSame(ProjectType::Website, $quote->project_type);
         $this->assertSame(QuoteStatus::Pending, $quote->status);
         $this->assertNotNull($quote->privacy_accepted_at);
+    }
+
+    public function test_quote_request_sends_a_notification_when_a_recipient_is_configured(): void
+    {
+        Mail::fake();
+        config(['quotes.notification_email' => 'equipo@example.com']);
+
+        $this->post(route('quote.store'), $this->payload())
+            ->assertRedirect(route('quote').'#formulario')
+            ->assertSessionHas('status');
+
+        $quote = QuoteRequest::query()->firstOrFail();
+
+        Mail::assertSent(QuoteRequestReceived::class, function (QuoteRequestReceived $mail) use ($quote): bool {
+            return $mail->hasTo('equipo@example.com')
+                && $mail->quote->is($quote);
+        });
+    }
+
+    public function test_quote_notification_contains_the_request_data(): void
+    {
+        $quote = QuoteRequest::query()->create([
+            'name' => 'Ana Pérez',
+            'email' => 'ana@example.com',
+            'phone' => '+57 300 123 4567',
+            'company' => 'Estudio Ana',
+            'project_type' => ProjectType::Website,
+            'budget' => 'Por definir',
+            'message' => 'Necesito un sitio web para presentar mis servicios.',
+            'status' => QuoteStatus::Pending,
+            'privacy_accepted_at' => now(),
+        ]);
+
+        $mail = new QuoteRequestReceived($quote);
+
+        $mail->assertSeeInHtml('Ana Pérez');
+        $mail->assertSeeInHtml('ana@example.com');
+        $mail->assertSeeInHtml('Sitio web');
+        $mail->assertSeeInHtml('Necesito un sitio web para presentar mis servicios.');
+        $mail->assertSeeInHtml(route('filament.admin.resources.quote-requests.edit', ['record' => $quote]));
+    }
+
+    public function test_quote_request_is_stored_even_if_the_notification_fails(): void
+    {
+        config(['quotes.notification_email' => 'equipo@example.com']);
+
+        Mail::shouldReceive('to')->once()->andReturnSelf();
+        Mail::shouldReceive('send')->once()->andThrow(new RuntimeException('SMTP no disponible'));
+
+        $this->post(route('quote.store'), $this->payload())
+            ->assertRedirect(route('quote').'#formulario')
+            ->assertSessionHas('status');
+
+        $this->assertDatabaseCount('quote_requests', 1);
+    }
+
+    public function test_quote_request_does_not_send_a_notification_without_a_recipient(): void
+    {
+        Mail::fake();
+        config(['quotes.notification_email' => '']);
+
+        $this->post(route('quote.store'), $this->payload())
+            ->assertRedirect(route('quote').'#formulario');
+
+        Mail::assertNothingSent();
     }
 
     public function test_quote_request_requires_valid_data(): void

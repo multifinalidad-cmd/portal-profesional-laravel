@@ -1,12 +1,12 @@
 # Estado del proyecto
 
-Última actualización: 2026-12-11
+Última actualización: 2026-12-18
 
 ## Etapa actual
 
 **E0, E1, E2 y E3 implementadas; E4 completa con blog, sitemap, robots y redirecciones; E5 implementada a nivel técnico con consentimiento de cookies, páginas legales en borrador y CSP con nonces, pendiente de revisión legal y de datos reales.** El portal público ya consume identidad, navegación, inicio, perfil, portafolio, catálogo de servicios, páginas dinámicas y blog desde el CMS; la biblioteca multimedia es reutilizable y el sitio sigue en modo placeholder cuando no existe contenido real verificado.
 
-El portafolio `/proyectos` y su detalle están implementados con 11 proyectos reales revisados. El catálogo `/servicios` y su detalle están implementados con 6 servicios y 3 categorías, editables desde el CMS. El módulo de páginas dinámicas ya está operativo para crear contenido desde el CMS en rutas propias, con bloques de texto, listas, imágenes, columnas, destacados, llamadas a la acción, preguntas frecuentes y galerías. El blog `/blog` y el detalle `/blog/{slug}` ya están implementados con categorías, etiquetas, portada, extracto, editor enriquecido saneado, relacionados, búsqueda, fechas y programación. El blog publica tres artículos de actualidad sobre IA adaptados de reportajes verificados de BBC News y WIRED, con enlace a la fuente y portadas ilustradas originales. La capa SEO de E4 está cerrada: `robots.txt` dinámico según `indexable`, sitemap XML con solo URLs publicadas y redirecciones administrables desde el panel. La notificación por correo de las cotizaciones sigue pendiente.
+El portafolio `/proyectos` y su detalle están implementados con 11 proyectos reales revisados. El catálogo `/servicios` y su detalle están implementados con 6 servicios y 3 categorías, editables desde el CMS. El módulo de páginas dinámicas ya está operativo para crear contenido desde el CMS en rutas propias, con bloques de texto, listas, imágenes, columnas, destacados, llamadas a la acción, preguntas frecuentes y galerías. El blog `/blog` y el detalle `/blog/{slug}` ya están implementados con categorías, etiquetas, portada, extracto, editor enriquecido saneado, relacionados, búsqueda, fechas y programación. El blog publica tres artículos de actualidad sobre IA adaptados de reportajes verificados de BBC News y WIRED, con enlace a la fuente y portadas ilustradas originales. La capa SEO de E4 está cerrada: `robots.txt` dinámico según `indexable`, sitemap XML con solo URLs publicadas y redirecciones administrables desde el panel. La notificación de cotizaciones está implementada y se activará al configurar SMTP y `QUOTE_NOTIFICATION_EMAIL` en el hosting.
 
 ## Entorno verificado (E0)
 
@@ -96,7 +96,7 @@ El portafolio `/proyectos` y su detalle están implementados con 11 proyectos re
 - Campos: nombre, correo, teléfono/WhatsApp, empresa, tipo de proyecto, presupuesto estimado, descripción y consentimiento de datos.
 - Validación en servidor, protección CSRF, honeypot y límite de 10 envíos por minuto por IP. No se usa CAPTCHA de terceros.
 - Cada solicitud se guarda en `quote_requests` y se consulta en **Solicitudes → Cotizaciones** del panel. Allí se ve el mensaje completo, se cambia el estado (nueva, contactada, cerrada) y se añaden notas internas; los datos originales no se editan.
-- El envío no publica datos personales ni envía correos todavía: `MAIL_MAILER=log` y no hay notificación configurada. La persona ve una confirmación y el registro queda en el panel.
+- Si `QUOTE_NOTIFICATION_EMAIL` está definido, se envía un aviso interno con los datos de la solicitud y un enlace al panel. El correo se intenta **después** de guardar: si falla, la solicitud permanece, se registra el error y la persona recibe igualmente la confirmación. En local no hay SMTP (`MAIL_MAILER=log`); el SMTP y el destinatario se configuran en el hosting.
 - Textos de la página (título, introducción, nota lateral y confirmación) se editan en **Identidad y sitio → Inicio → Cotizador**.
 
 ### Proyectos (portafolio)
@@ -203,7 +203,7 @@ El portafolio `/proyectos` y su detalle están implementados con 11 proyectos re
 - Lighthouse sobre `/servicios`, el detalle de servicio y el filtro por categoría: **Accesibilidad 100, Buenas prácticas 100, SEO 100**.
 - Panel de administración: **Accesibilidad 100** tras ajustar el tono 600 del color primario para contraste AA.
 - `noindex, nofollow` global mientras `indexable` esté desactivado; `noindex, follow` en el perfil no publicado.
-- Pruebas automatizadas: **111 pruebas, 474 aserciones, todas pasando**.
+- Pruebas automatizadas: **115 pruebas, 492 aserciones, todas pasando**.
 
 ## Pruebas ejecutadas
 
@@ -211,7 +211,7 @@ El portafolio `/proyectos` y su detalle están implementados con 11 proyectos re
 php artisan test
 ```
 
-Resultado real: `Tests: 111 passed (474 assertions)`.
+Resultado real: `Tests: 115 passed (492 assertions)`.
 
 Cobertura actual:
 
@@ -221,7 +221,7 @@ Cobertura actual:
 - Guardado de identidad desde Livewire y persistencia en `site_settings`.
 - Inicio y perfil alimentados por el CMS, escape de XSS, visibilidad de secciones y cambio de `robots`.
 - Bloques del inicio: render por sección, visibilidad individual, icono configurable en ventajas, ocultamiento de secciones sin bloques y escape de XSS en preguntas y respuestas.
-- Cotizador: formulario público, validación, consentimiento, honeypot, almacenamiento, redirección de `/contacto` y gestión de estado/notas en el panel.
+- Cotizador: formulario público, validación, consentimiento, honeypot, almacenamiento, notificación interna con destinatario configurable, persistencia aunque falle el correo, contenido del aviso, redirección de `/contacto` y gestión de estado/notas en el panel.
 - Proyectos: listado público solo de publicados, detalle, 404 de borradores, filtro por categoría, carrusel horizontal de publicados en el inicio con autoplay y control de pausa, exclusión de borradores en el carrusel, escape de XSS, datos estructurados y bloqueo de borrado de la captura en uso.
 - Servicios: listado público solo de publicados, detalle con beneficios y alcance, 404 de borradores, filtro por categoría, destacados en el inicio, escape de XSS, `Service` en JSON-LD y bloqueo de borrado de la imagen en uso.
 - Páginas dinámicas: publicación condicionada, 404 de borradores y fechas futuras, render de bloques en orden, bloques ocultos, bloques de columnas, FAQ y galería, escape de XSS, descarte de CTA inseguros, slugs reservados, ausencia de colisiones con rutas existentes, creación de bloques desde Livewire y bloqueo de borrado de la imagen en uso.
@@ -241,22 +241,22 @@ Cobertura actual:
 - **Contenido real del perfil, portafolio y servicios**: el perfil publica solo la trayectoria profesional verificada de la hoja de vida; el portafolio publica 11 sitios revisados y el catálogo publica 6 servicios. Faltan la foto profesional y la decisión sobre publicar el CV descargable. Clientes, testimonios y métricas siguen sin contenido; no se inventan.
 - **`aportapaz.com` no está activo**: se mantiene fuera del portafolio mientras no responda y su contenido pueda revisarse. No se incluyen sitios inactivos.
 - **Datos de contacto de ejemplo** (`contacto@ejemplo.com`, `+57 300 000 0000`, WhatsApp `573000000000`): son marcadores visibles en el pie y en el cotizador hasta que se reemplacen por los datos reales desde `Identidad`.
-- **Cotizador sin notificación por correo**: las solicitudes se guardan en el panel, pero no se envía aviso hasta configurar SMTP y una notificación.
+- **Cotizador sin SMTP local**: la solicitud y la confirmación funcionan, y la notificación interna ya está implementada. El envío real se activa en el hosting al configurar SMTP y `QUOTE_NOTIFICATION_EMAIL`; si el correo falla, la solicitud se conserva.
 - **AdSense desactivado**: falta aprobación de Google y contenido indexable. El consentimiento y la CSP ya están implementados; el código queda preparado, no activo.
 - **Cuenta administradora local creada** (`admin@portal.test`) solo para pruebas. La contraseña no se versiona y debe cambiarse; el MFA es opcional en local y se configurará al reactivar la exigencia.
 - **Assets del frontend compilados** con `npm run build`. `public/build` está excluido del repositorio; para desarrollo usar `npm run dev`.
 - **Servidor local verificado** en `http://127.0.0.1:8000`.
 - **MFA desactivado temporalmente en local** por petición del usuario. En producción/staging sigue siendo obligatorio; debe validarse el flujo y reactivarse antes de desplegar.
 - **CSP aplicada en páginas públicas** con nonces por petición y `'unsafe-eval'` para Alpine. La revisión de la CSP del panel Filament y la posible migración de Alpine al build CSP quedan pendientes antes de producción.
-- El correo usa `MAIL_MAILER=log`; no hay SMTP configurado.
+- El correo local usa `MAIL_MAILER=log`; el SMTP, el remitente y `QUOTE_NOTIFICATION_EMAIL` se configuran en el hosting después de subir el proyecto.
 - El blog publica tres adaptaciones de noticias con atribución y enlace a la fuente. Antes de activar la indexación hay que revisar los textos, confirmar que los enlaces siguen vigentes y definir una política editorial para futuras adaptaciones.
 - Las páginas legales están redactadas y cargadas como **borrador**. Publicarlas requiere revisión legal y confirmar el responsable del tratamiento y los canales de contacto reales; mientras tanto no se enlazan desde el pie.
 - Las capturas del portafolio son imágenes estáticas tomadas el 2026-12-03; si un sitio cambia, la captura debe reemplazarse desde **Proyectos**.
 
 ## Próximos pasos (no iniciados)
 
-1. E3: notificación por correo de las cotizaciones (requiere SMTP y decisión sobre destinatarios).
-2. Revisar el contenido del blog y del resto del sitio antes de activar `indexable`; después declarar el sitemap en Search Console.
-3. Revisar legalmente y publicar las páginas de privacidad, cookies y términos; confirmar el responsable del tratamiento y los datos de contacto reales.
-4. Validar el flujo MFA en navegador y reactivar su obligatoriedad antes de producción.
-5. Revisar la CSP en el panel Filament antes de producción, decidir si se activa GA4 y, si se requiere, migrar Alpine al build CSP para retirar `'unsafe-eval'`.
+1. Revisar el contenido del blog y del resto del sitio antes de activar `indexable`; después declarar el sitemap en Search Console.
+2. Revisar legalmente y publicar las páginas de privacidad, cookies y términos; confirmar el responsable del tratamiento y los datos de contacto reales.
+3. Validar el flujo MFA en navegador y reactivar su obligatoriedad antes de producción.
+4. Revisar la CSP en el panel Filament antes de producción, decidir si se activa GA4 y, si se requiere, migrar Alpine al build CSP para retirar `'unsafe-eval'`.
+5. Al subir al hosting: configurar SMTP, remitente y `QUOTE_NOTIFICATION_EMAIL`, verificar el aviso de cotizaciones y el resto de variables de entorno.

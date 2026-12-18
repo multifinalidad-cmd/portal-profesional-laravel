@@ -66,6 +66,7 @@ npm run dev
    - `DB_CONNECTION=mysql` y credenciales
    - `SESSION_DRIVER=database`, `SESSION_ENCRYPT=true`, `SESSION_SECURE_COOKIE=true`
    - `MAIL_*` con SMTP real
+   - `QUOTE_NOTIFICATION_EMAIL=correo-interno@dominio.example` para recibir el aviso de cotizaciones (si se deja vacío, no se envía correo)
    - `ADSENSE_ENABLED=false`, `ADSENSE_CLIENT=` y `ADSENSE_AUTO_ADS=false` hasta tener aprobación y contenido publicable
    - `ANALYTICS_ENABLED=false` y `ANALYTICS_GA4_ID=` salvo que se active GA4 con consentimiento
    - `CSP_ENABLED=true`, `CSP_REPORT_ONLY=false` y `CSP_REPORT_URI=` (usar report-only para observar bloqueos antes de aplicar)
@@ -128,7 +129,7 @@ Revisar privacidad, cookies y términos en el panel, confirmar el responsable de
 - [ ] Páginas de privacidad, cookies y términos revisadas y publicadas desde el CMS; enlazadas en el pie y en el cotizador.
 - [ ] `cookie_consent` funciona: aceptar, rechazar y cambiar preferencias; GA4/AdSense no se cargan antes del consentimiento.
 - [ ] `ADSENSE_ENABLED` desactivado o, si se va a activar, ID de editor aprobado, `ads.txt` público y CSP/consentimiento revisados.
-- [ ] Buzón o proceso definido para responder las solicitudes de `/cotizar` (hoy solo se guardan en el panel).
+- [ ] Buzón o proceso definido para responder las solicitudes de `/cotizar`; SMTP y `QUOTE_NOTIFICATION_EMAIL` configurados en el hosting, con un envío de prueba verificado. Si el correo falla, la solicitud debe seguir guardada.
 
 ## Git
 
@@ -142,7 +143,7 @@ La autenticación se gestiona con Git Credential Manager. No se deben incluir to
 
 - No hay MySQL instalado en el equipo de desarrollo; las pruebas locales se ejecutan con SQLite.
 - No se ha desplegado en ningún servidor ni contratado servicio alguno.
-- El correo local usa el log (`storage/logs/laravel.log`).
+- El correo local usa el log (`storage/logs/laravel.log`). El SMTP, el remitente y `QUOTE_NOTIFICATION_EMAIL` se configuran en el hosting después de subir el proyecto.
 - Las páginas legales quedan en borrador hasta su revisión; el consentimiento de cookies ya está operativo aunque no haya servicios opcionales activos.
 - La CSP puede bloquear el servidor de desarrollo de Vite (`npm run dev`), que sirve los assets desde otro origen. El flujo documentado usa `npm run build`; para desarrollo con HMR, definir `CSP_ENABLED=false` en `.env`.
 - La CSP pública mantiene `'unsafe-eval'` porque Alpine lo necesita para evaluar sus expresiones; retirarlo exige migrar Alpine al build CSP.

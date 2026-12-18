@@ -86,6 +86,7 @@
 - Los envíos se guardan en `quote_requests`, no se envían por correo todavía. La persona ve una confirmación y el equipo revisa la solicitud en **Solicitudes → Cotizaciones**.
 - Validación en servidor con mensajes en español, consentimiento obligatorio y `privacy_accepted_at` como evidencia. **No se guarda IP ni user-agent** para reducir datos personales.
 - Antispam sin servicios externos: honeypot `website` (los envíos con valor se descartan silenciosamente) y `throttle:10,1` por IP.
+- La solicitud se guarda **antes** de intentar la notificación. Si `QUOTE_NOTIFICATION_EMAIL` está definido, se envía un correo interno con los datos y un enlace al panel; si el envío falla, se registra el error sin incluir datos personales y la persona recibe igualmente la confirmación. El SMTP y el destinatario se configuran en el hosting; en local se usa `MAIL_MAILER=log`.
 - Los datos originales de la solicitud no se editan en el panel; solo se cambia el estado (`pending`, `contacted`, `closed`) y se añaden notas internas. Esto preserva la evidencia de lo que la persona envió.
 - Los textos editables del cotizador (título, introducción, nota y confirmación) viven en `site_settings` y se gestionan desde **Identidad y sitio**.
 
