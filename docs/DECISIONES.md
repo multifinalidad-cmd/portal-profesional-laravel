@@ -120,6 +120,7 @@
 - Las capturas se importan desde `database/seeders/assets/projects/` a `media` mediante un seeder idempotente; el sitio nunca enlaza archivos de `public/` directamente.
 - El contenido inicial no incluye `problem`, `solution`, `scope`, `results` ni `technologies`: no hay información verificada. Los campos quedan opcionales y la vista los omite si están vacíos.
 - La descripción y el resumen se toman del sitio público revisado; no se atribuyen tecnologías, clientes, métricas ni resultados. `client_name` solo se muestra con `client_permission = true`.
+- Solo se publican proyectos cuyo sitio esté **activo y verificable**: debe responder y mostrar su contenido real en la revisión. Los dominios caídos, en construcción, parkeados o con error no se incluyen en el portafolio, ni siquiera como borrador público. Si un sitio deja de estar activo, el proyecto se despublica.
 - El inicio muestra hasta ocho proyectos publicados en un carrusel horizontal; los tres marcados como destacados alimentan el JSON-LD y el resto se puede recorrer con los botones o el desplazamiento nativo. El listado completo sigue en `/proyectos`.
 - El carrusel avanza cada 5 segundos y vuelve al inicio al llegar al final. Se pausa al pasar el cursor, al enfocar un control o al ocultarse la pestaña; incluye un botón de pausa/reanudar y no se inicia si el sistema pide movimiento reducido (`prefers-reduced-motion`).
 - El JSON-LD usa `CreativeWork` (no `SoftwareApplication`) para no afirmar que el proyecto es una aplicación ni describir tecnologías no verificadas.

@@ -107,9 +107,9 @@ El portafolio `/proyectos` y su detalle están implementados con 11 proyectos re
 - El inicio muestra hasta ocho proyectos publicados en un carrusel horizontal con desplazamiento suave, botones anterior/siguiente, ajuste por tarjeta y autoplay de 5 segundos con botón de pausa/reanudar. El avance se detiene al pasar el cursor, al enfocar un control, al ocultarse la pestaña y cuando el sistema pide movimiento reducido. Los tres primeros destacados alimentan el JSON-LD; el resto queda disponible al desplazar y en el portafolio completo.
 - Categorías y proyectos editables en **Contenido → Categorías de proyectos** y **Contenido → Proyectos**: título, slug, categoría, resumen, descripción, captura desde multimedia, sitio web, estado, fecha, destacado, orden, cliente con permiso explícito y SEO.
 - `problem`, `solution`, `scope`, `results` y `technologies` son opcionales y quedan vacíos: no hay información verificada para completarlos.
-- Contenido inicial sembrado con 11 sitios revisados y activos: Hotel Malibú, Festy, CODECTI Córdoba, VisitsSucre, CODECTI Sucre, Jahir Pérez, Congresos Edutlán, ANEICCUS, Bachué, Festival Porro Jazz e I.E. Técnico Agropecuario La Gallera. Las descripciones se tomaron del propio sitio; no se afirman tecnologías, clientes, métricas ni resultados.
+- Contenido inicial sembrado con 11 sitios revisados y activos: Hotel Malibú, Festy, CODECTI Córdoba, VisitsSucre, CODECTI Sucre, Jahir Pérez, Congresos Edutlán, ANEICCUS, Bachué, Festival Porro Jazz e I.E. Técnico Agropecuario La Gallera. Las descripciones se tomaron del propio sitio; no se afirman tecnologías, clientes, métricas ni resultados. Los 11 enlaces respondieron 200 en la verificación del 2026-12-17.
 - Las capturas se importaron a la biblioteca multimedia (`media`) como archivos privados con variantes WebP; no se enlazan desde `public/`.
-- `aportapaz.com` se excluyó del portafolio porque devuelve HTTP 500 y una página en blanco; no se publicó una captura ni contenido no verificable.
+- Los sitios inactivos no se incluyen en el portafolio. `aportapaz.com` queda fuera mientras no esté activo y no se considera un pendiente de incorporación.
 
 ### Servicios
 
@@ -239,7 +239,7 @@ Cobertura actual:
 
 - **MySQL no está instalado** en el equipo local. Todo el desarrollo local usa SQLite; MySQL queda documentado como destino de producción.
 - **Contenido real del perfil, portafolio y servicios**: el perfil publica solo la trayectoria profesional verificada de la hoja de vida; el portafolio publica 11 sitios revisados y el catálogo publica 6 servicios. Faltan la foto profesional y la decisión sobre publicar el CV descargable. Clientes, testimonios y métricas siguen sin contenido; no se inventan.
-- **`aportapaz.com` no está activo**: devuelve HTTP 500 y una página en blanco. Se excluyó del portafolio hasta que el sitio responda y su contenido pueda revisarse.
+- **`aportapaz.com` no está activo**: se mantiene fuera del portafolio mientras no responda y su contenido pueda revisarse. No se incluyen sitios inactivos.
 - **Datos de contacto de ejemplo** (`contacto@ejemplo.com`, `+57 300 000 0000`, WhatsApp `573000000000`): son marcadores visibles en el pie y en el cotizador hasta que se reemplacen por los datos reales desde `Identidad`.
 - **Cotizador sin notificación por correo**: las solicitudes se guardan en el panel, pero no se envía aviso hasta configurar SMTP y una notificación.
 - **AdSense desactivado**: falta aprobación de Google y contenido indexable. El consentimiento y la CSP ya están implementados; el código queda preparado, no activo.
@@ -260,4 +260,3 @@ Cobertura actual:
 3. Revisar legalmente y publicar las páginas de privacidad, cookies y términos; confirmar el responsable del tratamiento y los datos de contacto reales.
 4. Validar el flujo MFA en navegador y reactivar su obligatoriedad antes de producción.
 5. Revisar la CSP en el panel Filament antes de producción, decidir si se activa GA4 y, si se requiere, migrar Alpine al build CSP para retirar `'unsafe-eval'`.
-6. Confirmar si `aportapaz.com` se recupera para incorporarlo al portafolio.
