@@ -120,7 +120,7 @@ Revisar privacidad, cookies y términos en el panel, confirmar el responsable de
 - [ ] Copias de seguridad de base de datos y de `storage/app/private/media`, fuera de `public/`.
 - [ ] Restauración de respaldo probada.
 - [ ] Dependencias revisadas (`composer audit`, `npm audit`).
-- [ ] CSP revisada en un navegador real con Filament y, si se activan, GA4/AdSense; sin errores en consola. Si se migra a nonces, actualizar las vistas y las pruebas.
+- [ ] CSP revisada en un navegador real en las páginas públicas y en el panel; sin errores en consola. Si se activan GA4/AdSense, validar que cargan solo tras el consentimiento. Cualquier `<script>` en línea nuevo en una vista pública debe llevar `nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}"`.
 - [ ] Contenido real verificado (perfil, portafolio, servicios y textos); solo entonces activar `indexable`.
 - [ ] Sitemap y `robots.txt` revisados: `/robots.txt` responde `Disallow: /` mientras `indexable` esté apagado y, al activarlo, declara `Sitemap: https://dominio/sitemap.xml`; `/sitemap.xml` devuelve XML válido con solo URLs publicadas y sin `127.0.0.1`.
 - [ ] Sitemap declarado en Search Console después de activar la indexación.
@@ -145,4 +145,5 @@ La autenticación se gestiona con Git Credential Manager. No se deben incluir to
 - El correo local usa el log (`storage/logs/laravel.log`).
 - Las páginas legales quedan en borrador hasta su revisión; el consentimiento de cookies ya está operativo aunque no haya servicios opcionales activos.
 - La CSP puede bloquear el servidor de desarrollo de Vite (`npm run dev`), que sirve los assets desde otro origen. El flujo documentado usa `npm run build`; para desarrollo con HMR, definir `CSP_ENABLED=false` en `.env`.
+- La CSP pública mantiene `'unsafe-eval'` porque Alpine lo necesita para evaluar sus expresiones; retirarlo exige migrar Alpine al build CSP.
 - La biblioteca multimedia usa el disco local; un despliegue multi-servidor requerirá un disco compartido (S3 u otro) y ajustar `MediaController`.

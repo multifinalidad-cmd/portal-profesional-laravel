@@ -4,12 +4,19 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Vite;
 use Symfony\Component\HttpFoundation\Response;
 
 class SecurityHeaders
 {
     public function handle(Request $request, Closure $next): Response
     {
+        $sendCsp = $this->shouldSendCsp($request);
+
+        if ($sendCsp) {
+            Vite::useCspNonce();
+        }
+
         $response = $next($request);
 
         $response->headers->set('X-Content-Type-Options', 'nosniff');
@@ -21,7 +28,7 @@ class SecurityHeaders
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }
 
-        if ($this->shouldSendCsp($request)) {
+        if ($sendCsp) {
             $header = config('security.csp.report_only')
                 ? 'Content-Security-Policy-Report-Only'
                 : 'Content-Security-Policy';
@@ -53,7 +60,7 @@ class SecurityHeaders
             'object-src' => ["'none'"],
             'frame-ancestors' => ["'self'"],
             'form-action' => ["'self'"],
-            'script-src' => ["'self'", "'unsafe-inline'"],
+            'script-src' => ["'self'", "'nonce-".Vite::cspNonce()."'", "'unsafe-eval'"],
             'style-src' => ["'self'", "'unsafe-inline'"],
             'img-src' => ["'self'", 'data:', 'blob:'],
             'font-src' => ["'self'", 'data:'],

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <script>
+    <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
         if (! window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             document.documentElement.classList.add('reveal-ready');
         }
@@ -48,7 +48,7 @@
     @endphp
 
     @if ($consentScripts !== [])
-        <script type="application/json" id="consent-scripts-config">@json($consentScripts)</script>
+        <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}" type="application/json" id="consent-scripts-config">@json($consentScripts)</script>
     @endif
 
     @stack('structured_data')

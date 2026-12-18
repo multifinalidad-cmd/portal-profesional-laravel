@@ -4,7 +4,7 @@
 
 ## Etapa actual
 
-**E0, E1, E2 y E3 implementadas; E4 completa con blog, sitemap, robots y redirecciones; E5 en curso con consentimiento de cookies, páginas legales y CSP.** El portal público ya consume identidad, navegación, inicio, perfil, portafolio, catálogo de servicios, páginas dinámicas y blog desde el CMS; la biblioteca multimedia es reutilizable y el sitio sigue en modo placeholder cuando no existe contenido real verificado.
+**E0, E1, E2 y E3 implementadas; E4 completa con blog, sitemap, robots y redirecciones; E5 implementada a nivel técnico con consentimiento de cookies, páginas legales en borrador y CSP con nonces, pendiente de revisión legal y de datos reales.** El portal público ya consume identidad, navegación, inicio, perfil, portafolio, catálogo de servicios, páginas dinámicas y blog desde el CMS; la biblioteca multimedia es reutilizable y el sitio sigue en modo placeholder cuando no existe contenido real verificado.
 
 El portafolio `/proyectos` y su detalle están implementados con 11 proyectos reales revisados. El catálogo `/servicios` y su detalle están implementados con 6 servicios y 3 categorías, editables desde el CMS. El módulo de páginas dinámicas ya está operativo para crear contenido desde el CMS en rutas propias, con bloques de texto, listas, imágenes, columnas, destacados, llamadas a la acción, preguntas frecuentes y galerías. El blog `/blog` y el detalle `/blog/{slug}` ya están implementados con categorías, etiquetas, portada, extracto, editor enriquecido saneado, relacionados, búsqueda, fechas y programación. El blog publica tres artículos de actualidad sobre IA adaptados de reportajes verificados de BBC News y WIRED, con enlace a la fuente y portadas ilustradas originales. La capa SEO de E4 está cerrada: `robots.txt` dinámico según `indexable`, sitemap XML con solo URLs publicadas y redirecciones administrables desde el panel. La notificación por correo de las cotizaciones sigue pendiente.
 
@@ -166,14 +166,15 @@ El portafolio `/proyectos` y su detalle están implementados con 11 proyectos re
 - Todo lo visible en el front se edita y se despublica desde Filament: artículos y proyectos con estado borrador/publicado, servicios y páginas con estado, perfil con `is_published`, y secciones, bloques, menús y categorías con visibilidad. No se añade contenido editorial nuevo directamente en Blade.
 - Lighthouse del inicio, `/cotizar`, `/proyectos`, `/servicios` y sus detalles: **Accesibilidad 100, Buenas prácticas 100, SEO 100**.
 
-### Privacidad, cookies y CSP (E5, en curso)
+### Privacidad, cookies y CSP (E5)
 
-- Aviso de consentimiento común a todo el sitio (`x-site.cookie-banner`): aceptar todas, solo necesarias o preferencias por categoría. La decisión se guarda 180 días en la cookie `cookie_consent` y puede cambiarse desde «Preferencias de cookies» en el pie.
+- Aviso de consentimiento común a todo el sitio (`x-site.cookie-banner`): aceptar todas, solo necesarias o preferencias por categoría. La decisión se guarda 180 días en la cookie `cookie_consent` y puede cambiarse desde «Preferencias de cookies» en el pie. Al abrirlo desde el pie se muestran las preferencias y el foco pasa al primer control disponible.
 - La analítica GA4 (`config/analytics.php`) y AdSense se cargan **solo después** del consentimiento correspondiente. Mientras no haya servicios opcionales configurados, el aviso no aparece y solo se usan cookies necesarias.
 - La retirada del consentimiento de analítica activa `ga-disable-*` en la misma página; en la siguiente visita los scripts opcionales ya no se solicitan.
-- Páginas legales creadas como **borrador** mediante `LegalPageSeeder` (idempotente): privacidad, cookies y términos, con bloques editables y SEO de 50-60/140-160 caracteres. Se enlazan desde el pie solo al publicarlas; el formulario de cotización enlaza la política de privacidad cuando está publicada.
+- Páginas legales creadas como **borrador** mediante `LegalPageSeeder` (idempotente): privacidad, cookies y términos, con bloques editables y SEO de 50-60/140-160 caracteres. Se enlazan desde el pie solo al publicarlas; el formulario de cotización enlaza la política de privacidad cuando está publicada. Los textos se ajustaron al funcionamiento real: campos del cotizador (incluidos empresa y presupuesto opcionales), ausencia de campo «asunto» y duración de `XSRF-TOKEN` igual a la sesión.
 - CSP en las páginas públicas desde `SecurityHeaders`: `default-src 'self'`, `object-src 'none'`, `frame-ancestors 'self'`, `base-uri 'self'`, `form-action 'self'` y orígenes de Google solo si la analítica o AdSense están habilitados. El panel y Livewire quedan excluidos. `CSP_REPORT_ONLY=true` permite observar antes de aplicar.
-- La política admite scripts y estilos en línea porque las vistas incluyen JSON-LD, estilos críticos y Alpine. La migración a nonces queda documentada como pendiente.
+- Todos los scripts en línea y los assets de Vite llevan un nonce por petición (`Vite::useCspNonce()`). `'unsafe-eval'` se mantiene porque Alpine lo requiere para evaluar sus expresiones.
+- Validado en navegador real (Chromium) con CSP activa en inicio, blog, artículo, proyecto, servicio, perfil, cotizador y 404: sin errores de CSP en consola y con los botones funcionando (aviso de cookies: solo necesarias, aceptar todas, guardar preferencias, reabrir desde el pie y Escape; menú móvil; carrusel de proyectos). El defecto detectado —Alpine bloqueado por la CSP anterior— quedó corregido con los nonces y `'unsafe-eval'`.
 
 ### Google AdSense (preparado, desactivado)
 
@@ -202,7 +203,7 @@ El portafolio `/proyectos` y su detalle están implementados con 11 proyectos re
 - Lighthouse sobre `/servicios`, el detalle de servicio y el filtro por categoría: **Accesibilidad 100, Buenas prácticas 100, SEO 100**.
 - Panel de administración: **Accesibilidad 100** tras ajustar el tono 600 del color primario para contraste AA.
 - `noindex, nofollow` global mientras `indexable` esté desactivado; `noindex, follow` en el perfil no publicado.
-- Pruebas automatizadas: **111 pruebas, 471 aserciones, todas pasando**.
+- Pruebas automatizadas: **111 pruebas, 474 aserciones, todas pasando**.
 
 ## Pruebas ejecutadas
 
@@ -210,7 +211,7 @@ El portafolio `/proyectos` y su detalle están implementados con 11 proyectos re
 php artisan test
 ```
 
-Resultado real: `Tests: 111 passed (471 assertions)`.
+Resultado real: `Tests: 111 passed (474 assertions)`.
 
 Cobertura actual:
 
@@ -227,7 +228,7 @@ Cobertura actual:
 - Blog: listado solo de publicados, 404 de borradores y programados antes de su fecha, publicación al vencer la fecha, filtros por categoría y etiqueta, búsqueda con `noindex`, sanitización del HTML al guardar y al renderizar, rechazo de slugs reservados, artículos recientes en el inicio y relacionados por categoría.
 - AdSense: apagado por defecto, carga solo tras el consentimiento de publicidad, validación del ID de editor y publicación de `ads.txt` solo con configuración válida.
 - Privacidad y cookies: aviso de consentimiento, preferencias desde el pie, scripts opcionales fuera del HTML inicial, páginas legales enlazadas solo al publicarse y enlace a la política desde el cotizador.
-- CSP: cabecera en páginas públicas, orígenes de Google condicionados a la configuración, exclusión del panel y desactivación por entorno.
+- CSP: cabecera en páginas públicas, orígenes de Google condicionados a la configuración, nonce en los scripts en línea y en los assets de Vite, exclusión del panel y desactivación por entorno.
 - SEO: datos estructurados de inicio, cotizador y perfil publicado; canonical del cotizador.
 - Sitemap y robots: solo URLs publicadas y canónicas en `/sitemap.xml`, exclusión de borradores y búsquedas, XML válido, `robots.txt` bloqueado o abierto según `indexable` y sitemap declarado al activar la indexación.
 - Redirecciones: 301 aplicada solo a URLs inexistentes, prioridad de las rutas activas, normalización de rutas, rechazo de destinos externos y de bucles, aplanado de cadenas, 404 para redirecciones inactivas, creación automática al cambiar el slug y acceso restringido a administradores.
@@ -246,7 +247,7 @@ Cobertura actual:
 - **Assets del frontend compilados** con `npm run build`. `public/build` está excluido del repositorio; para desarrollo usar `npm run dev`.
 - **Servidor local verificado** en `http://127.0.0.1:8000`.
 - **MFA desactivado temporalmente en local** por petición del usuario. En producción/staging sigue siendo obligatorio; debe validarse el flujo y reactivarse antes de desplegar.
-- **CSP aplicada en páginas públicas** con scripts/estilos en línea permitidos. La migración a nonces y la revisión del panel Filament quedan pendientes antes de producción.
+- **CSP aplicada en páginas públicas** con nonces por petición y `'unsafe-eval'` para Alpine. La revisión de la CSP del panel Filament y la posible migración de Alpine al build CSP quedan pendientes antes de producción.
 - El correo usa `MAIL_MAILER=log`; no hay SMTP configurado.
 - El blog publica tres adaptaciones de noticias con atribución y enlace a la fuente. Antes de activar la indexación hay que revisar los textos, confirmar que los enlaces siguen vigentes y definir una política editorial para futuras adaptaciones.
 - Las páginas legales están redactadas y cargadas como **borrador**. Publicarlas requiere revisión legal y confirmar el responsable del tratamiento y los canales de contacto reales; mientras tanto no se enlazan desde el pie.
@@ -258,5 +259,5 @@ Cobertura actual:
 2. Revisar el contenido del blog y del resto del sitio antes de activar `indexable`; después declarar el sitemap en Search Console.
 3. Revisar legalmente y publicar las páginas de privacidad, cookies y términos; confirmar el responsable del tratamiento y los datos de contacto reales.
 4. Validar el flujo MFA en navegador y reactivar su obligatoriedad antes de producción.
-5. Revisar la CSP en un navegador real, decidir si se activa GA4 y, si se requiere, migrar a nonces y validar el panel Filament.
+5. Revisar la CSP en el panel Filament antes de producción, decidir si se activa GA4 y, si se requiere, migrar Alpine al build CSP para retirar `'unsafe-eval'`.
 6. Confirmar si `aportapaz.com` se recupera para incorporarlo al portafolio.

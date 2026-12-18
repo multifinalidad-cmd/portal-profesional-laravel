@@ -9,9 +9,10 @@
 | públicas. El panel de administración queda fuera porque Filament y Livewire
 | cargan scripts propios que se revisan por separado antes de producción.
 |
-| La política actual permite scripts y estilos en línea porque las vistas
-| incluyen datos estructurados y estilos críticos. La migración a nonces está
-| documentada como pendiente en docs/DECISIONES.md.
+| La política usa nonces por petición en todos los scripts en línea y en los
+| generados por Vite, y mantiene 'unsafe-eval' porque Alpine lo necesita para
+| evaluar sus expresiones. Los estilos en línea siguen permitidos por los
+| estilos críticos. Riesgos y migración pendiente: docs/DECISIONES.md.
 |
 */
 

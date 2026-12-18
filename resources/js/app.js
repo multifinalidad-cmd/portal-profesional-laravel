@@ -146,9 +146,25 @@ document.addEventListener('alpine:init', () => {
             window.addEventListener('open-cookie-preferences', () => {
                 this.visible = true;
                 this.showPreferences = true;
-                this.$nextTick(() => {
-                    (this.$refs.analyticsToggle ?? this.$refs.heading)?.focus();
-                });
+
+                // x-show aplica el display en un ciclo posterior; se espera a
+                // que el destino tenga layout antes de mover el foco.
+                const focusWhenVisible = () => {
+                    if (! this.visible) {
+                        return;
+                    }
+
+                    const target = this.$refs.analyticsToggle ?? this.$refs.heading;
+
+                    if (target && target.getClientRects().length > 0) {
+                        target.focus();
+                        return;
+                    }
+
+                    requestAnimationFrame(focusWhenVisible);
+                };
+
+                requestAnimationFrame(focusWhenVisible);
             });
 
             applyConsent(consent);

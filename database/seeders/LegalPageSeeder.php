@@ -54,16 +54,16 @@ class LegalPageSeeder extends Seeder
             'politica-de-privacidad' => [
                 'title' => 'Política de privacidad',
                 'summary' => 'Qué datos personales recibe este sitio, con qué finalidad se tratan y cómo ejercer tus derechos.',
-                'seo_title' => 'Política de privacidad y datos personales | G.A. WEB LAB',
+                'seo_title' => 'Política de privacidad y tratamiento de datos personales',
                 'seo_description' => 'Qué datos recoge este sitio al enviar una solicitud, para qué se usan, cuánto tiempo se conservan y cómo solicitar acceso, corrección o supresión.',
                 'blocks' => [
                     [
                         'title' => 'Responsable del tratamiento',
-                        'content' => "El responsable del tratamiento es la persona titular de este sitio profesional. Su identidad y sus canales de contacto publicados aparecen en la página de perfil y en el formulario de cotización.\n\nEsta política se aplica a los datos que envías a través de este sitio web. No cubre los servicios de terceros a los que se enlaza desde aquí.",
+                        'content' => "El responsable del tratamiento es la persona titular de este sitio profesional. Su identidad y sus canales de contacto publicados aparecen en la página de perfil y en el pie de página del sitio.\n\nEsta política se aplica a los datos que envías a través de este sitio web. No cubre los servicios de terceros a los que se enlaza desde aquí.",
                     ],
                     [
                         'title' => 'Qué datos se recogen',
-                        'content' => "A través del formulario de cotización se recogen el nombre, el correo electrónico, el teléfono si decides indicarlo, el asunto o servicio de interés, el mensaje y la fecha en la que aceptaste el tratamiento.\n\nEl servidor también puede registrar datos técnicos mínimos, como la dirección IP y el agente del navegador, en los registros de acceso necesarios para mantener la seguridad del sitio y diagnosticar fallos.",
+                        'content' => "A través del formulario de cotización se recogen el nombre, el correo electrónico, el teléfono, la empresa o marca y el presupuesto estimado cuando decides indicarlos, el tipo de proyecto, la descripción del mensaje y la fecha en la que aceptaste el tratamiento.\n\nEl servidor también puede registrar datos técnicos mínimos, como la dirección IP y el agente del navegador, en los registros de acceso necesarios para mantener la seguridad del sitio y diagnosticar fallos.",
                     ],
                     [
                         'title' => 'Para qué se usan',
@@ -83,7 +83,7 @@ class LegalPageSeeder extends Seeder
                     ],
                     [
                         'title' => 'Tus derechos',
-                        'content' => "Puedes solicitar el acceso a tus datos, su corrección, su supresión, la limitación del tratamiento o la oposición a él, así como retirar el consentimiento.\n\nPara ejercer estos derechos, envía una solicitud con el asunto «Protección de datos» a través del formulario de cotización e indica el correo con el que contactaste. Se responderá en un plazo razonable.",
+                        'content' => "Puedes solicitar el acceso a tus datos, su corrección, su supresión, la limitación del tratamiento o la oposición a él, así como retirar el consentimiento.\n\nPara ejercer estos derechos, envía una solicitud a través del formulario de cotización e indica en el mensaje «Protección de datos» junto con el correo con el que contactaste. Se responderá en un plazo razonable.",
                     ],
                     [
                         'title' => 'Seguridad',
@@ -99,7 +99,7 @@ class LegalPageSeeder extends Seeder
             'politica-de-cookies' => [
                 'title' => 'Política de cookies',
                 'summary' => 'Qué cookies usa este sitio, cuáles son necesarias y cómo aceptar, rechazar o cambiar las opcionales.',
-                'seo_title' => 'Política de cookies y consentimiento | G.A. WEB LAB',
+                'seo_title' => 'Política de cookies, consentimiento y servicios opcionales',
                 'seo_description' => 'Cookies necesarias de sesión y seguridad, cookies opcionales de analítica y publicidad, y cómo cambiar tu consentimiento en cualquier momento.',
                 'blocks' => [
                     [
@@ -109,7 +109,7 @@ class LegalPageSeeder extends Seeder
                     [
                         'title' => 'Cookies necesarias',
                         'type' => PageBlockType::List,
-                        'content' => "Cookie de sesión de Laravel: mantiene tu sesión y protege los formularios. Duración limitada a la sesión o al tiempo configurado en el servidor.\nCookie XSRF-TOKEN: ayuda a evitar envíos falsificados desde otros sitios. Se elimina al cerrar la sesión.\nCookie cookie_consent: guarda tu decisión sobre las cookies opcionales durante un máximo de 180 días.",
+                        'content' => "Cookie de sesión (portal-profesional-session): mantiene tu sesión y protege los formularios. Duración limitada al tiempo de sesión configurado en el servidor.\nCookie XSRF-TOKEN: ayuda a evitar envíos falsificados desde otros sitios. Su duración es la misma que la de la sesión configurada en el servidor.\nCookie cookie_consent: guarda tu decisión sobre las cookies opcionales durante un máximo de 180 días.",
                     ],
                     [
                         'title' => 'Cookies opcionales',
@@ -125,7 +125,7 @@ class LegalPageSeeder extends Seeder
                     ],
                     [
                         'title' => 'Actualizaciones',
-                        'content' => "Esta política puede cambiar si se incorporan nuevos servicios o si cambia la normativa aplicable. La versión vigente será la publicada en esta página.\n\nPara dudas sobre cookies o datos personales, usa el formulario de contacto indicando el asunto «Privacidad».",
+                        'content' => "Esta política puede cambiar si se incorporan nuevos servicios o si cambia la normativa aplicable. La versión vigente será la publicada en esta página.\n\nPara dudas sobre cookies o datos personales, usa el formulario de cotización e indica en el mensaje que tu consulta trata sobre privacidad.",
                     ],
                 ],
             ],
@@ -133,7 +133,7 @@ class LegalPageSeeder extends Seeder
             'terminos-y-condiciones' => [
                 'title' => 'Términos y condiciones',
                 'summary' => 'Condiciones de uso del sitio, alcance de la información publicada y propiedad intelectual.',
-                'seo_title' => 'Términos y condiciones de uso del sitio | G.A. WEB LAB',
+                'seo_title' => 'Términos y condiciones de uso del sitio profesional web',
                 'seo_description' => 'Condiciones de uso de este sitio profesional: información publicada, cotizaciones, propiedad intelectual, enlaces externos y legislación aplicable.',
                 'blocks' => [
                     [
@@ -166,7 +166,7 @@ class LegalPageSeeder extends Seeder
                     ],
                     [
                         'title' => 'Cambios',
-                        'content' => "Los términos pueden actualizarse para reflejar cambios en el sitio o en la normativa. La versión vigente será la publicada en esta página.\n\nSi tienes dudas sobre estas condiciones, puedes plantearlas a través del formulario de contacto.",
+                        'content' => "Los términos pueden actualizarse para reflejar cambios en el sitio o en la normativa. La versión vigente será la publicada en esta página.\n\nSi tienes dudas sobre estas condiciones, puedes plantearlas a través del formulario de cotización.",
                     ],
                 ],
             ],

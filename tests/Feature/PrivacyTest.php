@@ -111,6 +111,11 @@ class PrivacyTest extends TestCase
         $this->assertStringContainsString("object-src 'none'", $policy);
         $this->assertStringContainsString("frame-ancestors 'self'", $policy);
         $this->assertStringContainsString("form-action 'self'", $policy);
+        $this->assertStringContainsString("'unsafe-eval'", $policy);
+
+        preg_match("/'nonce-([^']+)'/", $policy, $matches);
+        $this->assertNotEmpty($matches[1] ?? null);
+        $response->assertSee('nonce="'.$matches[1].'"', false);
     }
 
     public function test_csp_adds_google_domains_only_when_services_are_enabled(): void
